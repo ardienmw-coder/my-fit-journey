@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Fit Journey</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --danger: #ef4444;
+      --blue: #3b82f6;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    header span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      padding: 10px 6px;
+    }
+
+    .stat .val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #4ade80);
+      transition: width 0.3s ease;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:active {
+      background: var(--accent-dark);
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      padding: 6px 10px;
+      width: auto;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 10px;
+    }
+
+    .log-item:last-child { border-bottom: none; }
+
+    .log-title { font-size: 14px; font-weight: 500; }
+    .log-sub { font-size: 12px; color: var(--muted); }
+
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0b1220;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    nav button.active {
+      color: var(--accent);
+    }
+
+    .nav-icon { font-size: 18px; }
+    .empty { font-size: 13px; color: var(--muted); text-align: center; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>My Fit Journey</h1>
+      <span id="todayLabel"></span>
+    </div>
+    <span id="goalBadge">Target: 2000 kkal</span>
+  </header>
+
+  <main>
+    <!-- TAB 1: ANALYZE FOOD (AI) -->
+    <section id="tab-ai" class="tab-page active">
+      <div class="card">
+        <h2>Ringkasan Hari Ini</h2>
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="val" id="sumIn">0</div>
+            <div class="lbl">Masuk (kkal)</div>
+          </div>
+          <div class="stat">
+            <div class="val" id="sumBurn" style="color:#60a5fa;">0</div>
+            <div class="lbl">Latihan (kkal)</div>
+          </div>
+          <div class="stat">
+            <div class="val" id="sumRem" style="color:#fbbf24;">2000</div>
+            <div class="lbl">Sisa (kkal)</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="calProgress"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Analyze Food (AI)</h2>
+        <label for="af-text">Nama / deskripsi makanan</label>
+        <textarea id="af-text" rows="2" placeholder="Contoh: nasi goreng ayam 1 piring + telur ceplok"></textarea>
+
+        <label for="af-img">Foto makanan (opsional)</label>
+        <input id="af-img" type="file" accept="image/*" capture="environment" onchange="previewFoodImage(event)" />
+        <img id="af-preview" class="preview-img" alt="Preview makanan" />
+
+        <button id="af-btn" onclick="runAnalyzeFood()">Analisis Makanan</button>
+        <div id="af-out" class="result-box"></div>
+        <button id="af-save-btn" class="secondary" style="display:none;" onclick="prefillFoodLog()">+ Catat ke Log Makan</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: LOG MAKAN -->
+    <section id="tab-food" class="tab-page">
+      <div class="card">
+        <h2>Tambah Makan Manual</h2>
+        <label for="f-name">Nama makanan</label>
+        <input id="f-name" type="text" placeholder="Contoh: Ayam Geprek + Nasi" />
+        <label for="f-cal">Kalori (kkal)</label>
+        <input id="f-cal" type="number" inputmode="numeric" placeholder="Contoh: 550" />
+        <button onclick="addFood()">Simpan Makanan</button>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Makan Hari Ini</h2>
+        <div id="foodList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LATIHAN -->
+    <section id="tab-workout" class="tab-page">
+      <div class="card">
+        
