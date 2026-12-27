@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Fit Journey — Advanced Fitness & AI Integration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: '#09090b',
+            card: '#18181b',
+            cardHover: '#27272a',
+            lime: {
+              400: '#a3e635',
+              500: '#84cc16',
+              600: '#65a30d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background: #09090b; color: #f4f4f5; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 84px; }
+    .glass-card { background: #18181b; border: 1px solid #27272a; border-radius: 16px; }
+    .lime-btn { background: #a3e635; color: #09090b; font-weight: 700; transition: all 0.15s; }
+    .lime-btn:hover { background: #bef264; }
+    .lime-btn:active { transform: scale(0.98); }
+    .tab-active { color: #a3e635; }
+    .badge-high { background: rgba(163,230,53,0.15); color: #a3e635; border: 1px solid rgba(163,230,53,0.3); }
+    .badge-med { background: rgba(250,204,21,0.15); color: #facc15; border: 1px solid rgba(250,204,21,0.3); }
+    .badge-low { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+    input, select, textarea { background: #09090b; border: 1px solid #3f3f46; color: #f4f4f5; border-radius: 10px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #a3e635; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-[#09090b]/90 backdrop-blur border-b border-zinc-800 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-lime-400 text-zinc-950 font-black flex items-center justify-center text-lg shadow-lg shadow-lime-400/20">M</div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-white">MY FIT JOURNEY <span class="text-lime-400 text-xs font-mono ml-1">v2</span></h1>
+          <p class="text-[11px] text-zinc-400" id="header-date">-</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="ai-status-pill" onclick="switchTab('settings')" class="cursor-pointer text-[10px] font-semibold px-2.5 py-1 rounded-full border border-lime-500/40 bg-lime-500/10 text-lime-400">
+          Gemini AI Ready
+        </span>
+        <button onclick="switchTab('settings')" class="p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-lime-400" title="Pengaturan & API">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-4 space-y-4">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-view space-y-4">
+
+      <!-- Reassessment Alert (Dynamic 7-day check) -->
+      <div id="reassessment-banner" class="hidden glass-card p-4 border-amber-500/40 bg-amber-500/5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-amber-400 uppercase tracking-wider">Evaluasi Kalori Adaptif (7 Hari)</p>
+            <p class="text-sm text-zinc-200 mt-1" id="reassessment-text"></p>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <button onclick="acceptReassessment()" class="lime-btn text-xs px-3 py-1.5 rounded-lg">Terima Rekomendasi</button>
+          <button onclick="dismissReassessment()" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">Pertahankan Target</button>
+        </div>
+      </div>
+
+      <!-- Energy Integration Card (No Double Counting) -->
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Ringkasan Energi Hari Ini</h2>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Model: <span id="dash-energy-model-label" class="text-lime-400 font-medium">Activity-Adjusted TDEE</span></p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="number" step="0.1" id="quick-weight-input" class="w-20 px-2 py-1 text-xs text-center font-bold" placeholder="kg" />
+            <button onclick="saveQuickWeight()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-lime-400">Update BB</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3">
+            <p class="text-[10px] text-zinc-400 uppercase">Target Kalori</p>
+            <p class="text-xl font-black text-white mt-0.5" id="dash-target-kcal">0</p>
+            <p class="text-[10px] text-zinc-500">kcal / hari</p>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3">
+            <p class="text-[10px] text-zinc-400 uppercase">Dikonsumsi</p>
+            <p class="text-xl font-black text-lime-400 mt-0.5" id="dash-consumed-kcal">0</p>
+            <p class="text-[10px] text-zinc-500">kcal masuk</p>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3">
+            <p class="text-[10px] text-zinc-400 uppercase">Sisa Kalori</p>
+            <p class="text-xl font-black text-white mt-0.5" id="dash-remaining-kcal">0</p>
+            <p class="text-[10px] text-zinc-500" id="dash-remaining-note">sesuai model</p>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3">
+            <p class="text-[10px] text-zinc-400 uppercase">Est. Olahraga</p>
+            <p class="text-xl font-black text-sky-400 mt-0.5" id="dash-exercise-kcal">0</p>
+            <p class="text-[10px] text-zinc-500">kcal terbakar*</p>
+          </div>
+        </div>
+
+        <!-- Macros Bar -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span class="text-zinc-400">Protein</span><span class="font-semibold text-white"><span id="dash-p">0</span>/<span id="dash-p-tgt">0</span>g</span></div>
+            <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden"><div id="bar-p" class="h-full bg-lime-400 rounded-full" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span class="text-zinc-400">Karbo</span><span class="font-semibold text-white"><span id="dash-c">0</span>/<span id="dash-c-tgt">0</span>g</span></div>
+            <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden"><div id="bar-c" class="h-full bg-sky-400 rounded-full" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span class="text-zinc-400">Lemak</span><span class="font-semibold text-white"><span id="dash-f">0</span>/<span id="dash-f-tgt">0</span>g</span></div>
+            <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden"><div id="bar-f" class="h-full bg-amber-400 rounded-full" style="width:0%"></div></div>
+          </div>
+        </div>
+        <p class="text-[10px] text-zinc-500">*Estimasi kalori olahraga tidak otomatis ditambahkan ke sisa kalori jika menggunakan mode default <b>Activity-Adjusted TDEE</b> untuk mencegah double counting.</p>
+      </div>
+
+      <!-- Exercise Calories Summary Card -->
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Exercise Calorie Summary</h2>
+          <div class="flex gap-1 bg-zinc-900 p-0.5 rounded-lg border border-zinc-800">
+            <button onclick="setChartMode('daily')" id="chart-btn-daily" class="text-[10px] px-2 py-1 rounded bg-lime-400 text-zinc-950 font-bold">Daily</button>
+            <button onclick="setChartMode('weekly')" id="chart-btn-weekly" class="text-[10px] px-2 py-1 rounded text-zinc-400">Weekly</button>
+            <button onclick="setChartMode('monthly')" id="chart-btn-monthly" class="text-[10px] px-2 py-1 rounded text-zinc-400">Monthly</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Gym</p>
+            <p class="text-sm font-bold text-lime-400" id="dash-gym-kcal">0 kcal</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Running</p>
+            <p class="text-sm font-bold text-sky-400" id="dash-run-kcal">0 kcal</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Durasi</p>
+            <p class="text-sm font-bold text-white" id="dash-ex-dur">0 mnt</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">7 Hari</p>
+            <p class="text-sm font-bold text-amber-400" id="dash-week-kcal">0 kcal</p>
+          </div>
+        </div>
+        <div class="h-44">
+          <canvas id="exerciseChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Smart Goal Quick Card -->
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Smart Weight Goal</h2>
+          <button onclick="switchTab('goal')" class="text-[11px] font-semibold text-lime-400 hover:underline">Atur Wizard →</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Berat Saat Ini</p>
+            <p class="text-base font-bold text-white" id="dash-cur-w">-</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Target Berat</p>
+            <p class="text-base font-bold text-lime-400" id="dash-tgt-w">-</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Laju Mingguan</p>
+            <p class="text-base font-bold text-white" id="dash-rate-w">-</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Est. Selesai</p>
+            <p class="text-xs font-bold text-zinc-200 mt-1" id="dash-end-date">-</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick AI Food Entry Card -->
+      <div class="glass-card p-4 space-y-2.5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">AI Nutrition Quick Input</h2>
+        <textarea id="dash-food-input" rows="2" class="w-full p-3 text-sm" placeholder="Contoh: Saya makan nasi goreng satu piring, kaki naga 3 pcs dan susu 250 ml..."></textarea>
+        <button onclick="quickAnalyzeFromDash()" class="lime-btn w-full py-2.5 rounded-xl text-sm">Analyze Food</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: EXERCISE & RUNNING TRACKER ==================== -->
+    <section id="tab-exercise" class="tab-view hidden space-y-4">
+      <div class="flex gap-2">
+        <button onclick="setExerciseSubtab('gym')" id="ex-sub-gym" class="flex-1 py-2 rounded-xl text-xs font-bold bg-lime-400 text-zinc-950">Gym / Bodyweight / Cardio</button>
+        <button onclick="setExerciseSubtab('running')" id="ex-sub-run" class="flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300">Running Tracker</button>
+      </div>
+
+      <!-- GYM / RESISTANCE / CARDIO FORM -->
+      <div id="ex-panel-gym" class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">Catat Latihan (MET Engine)</h2>
+          <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
+            <input type="checkbox" id="gym-quick-mode" onchange="toggleGymQuickMode()" class="accent-lime-400" />
+            Mode Cepat
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Kategori</label>
+            <select id="gym-category" onchange="populateExerciseDropdown()" class="w-full px-3 py-2 text-xs">
+              <option value="gym">Gym / Resistance Training</option>
+              <option value="cardio">Cardio</option>
+              <option value="bodyweight">Bodyweight</option>
+              <option value="custom">Custom Activity</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Nama Latihan</label>
+            <select id="gym-exercise-select" onchange="onExerciseSelected()" class="w-full px-3 py-2 text-xs"></select>
+            <input type="text" id="gym-custom-name" class="hidden w-full px-3 py-2 text-xs mt-1" placeholder="Nama aktivitas custom..." />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Tanggal</label>
+            <input type="date" id="gym-date" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Berat Badan (kg)</label>
+            <input type="number" step="0.1" id="gym-bw" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Durasi (menit)*</label>
+            <input type="number" min="1" id="gym-duration" value="8" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Beban Tambahan (kg)</label>
+            <input type="number" step="0.5" id="gym-load" value="20" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Rest antar Set (dtk)</label>
+            <input type="number" id="gym-rest" value="90" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">RPE (1–10)</label>
+            <input type="number" min="1" max="10" id="gym-rpe" value="7" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+        </div>
+
+        <!-- Per-Set Editor (Hidden in Quick Mode) -->
+        <div id="gym-sets-section" class="space-y-2 border-t border-zinc-800 pt-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-zinc-300">Detail per Set</p>
+            <button onclick="addGymSetRow()" class="text-[11px] text-lime-400 font-bold">+ Tambah Set</button>
+          </div>
+          <div id="gym-sets-container" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Live MET Estimate Preview -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] text-zinc-400 uppercase">Estimated Calories Burned</p>
+            <p class="text-lg font-black text-lime-400" id="gym-preview-kcal">0 kcal</p>
+            <p class="text-[10px] text-zinc-500" id="gym-preview-meta">MET: - | Range: -</p>
+          </div>
+          <button onclick="saveGymExercise()" class="lime-btn px-4 py-2 rounded-xl text-xs">Simpan Latihan</button>
+        </div>
+        <p class="text-[10px] text-zinc-500 leading-relaxed">Catatan ilmiah: Kalori latihan beban diestimasi menggunakan rumus <code>MET × 3.5 × BB(kg) / 200 × Durasi(mnt)</code> dengan klasifikasi intensitas berdasarkan RPE, rest time, dan volume. Ini adalah estimasi, bukan pengukuran kalorimetri langsung.</p>
+      </div>
+
+      <!-- RUNNING TRACKER FORM -->
+      <div id="ex-panel-running" class="hidden glass-card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">Running Tracker & Calorie Estimator</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Tipe Lari</label>
+            <select id="run-type" class="w-full px-3 py-2 text-xs" onchange="updateRunPreview()">
+              <option value="Outdoor Running">Outdoor Running</option>
+              <option value="Treadmill Running">Treadmill Running</option>
+              <option value="Easy Jogging">Easy Jogging</option>
+              <option value="Tempo / Interval">Tempo / Interval</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Tanggal</label>
+            <input type="date" id="run-date" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Jarak (km)</label>
+            <input type="number" step="0.1" id="run-dist" value="5" oninput="updateRunPreview()" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Durasi (menit)</label>
+            <input type="number" step="0.5" id="run-dur" value="30" oninput="updateRunPreview()" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Berat Badan (kg)</label>
+            <input type="number" step="0.1" id="run-bw" oninput="updateRunPreview()" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Pace Rata-rata</label>
+            <input type="text" id="run-pace" readonly class="w-full px-2.5 py-2 text-xs bg-zinc-900 text-lime-400 font-bold" />
+          </div>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] text-zinc-400 uppercase">Estimated Calories Burned</p>
+            <p class="text-lg font-black text-sky-400" id="run-preview-kcal">0 kcal</p>
+            <p class="text-[10px] text-zinc-500" id="run-preview-meta">MET: - | Range: -</p>
+          </div>
+          <button onclick="saveRunningLog()" class="lime-btn px-4 py-2 rounded-xl text-xs">Simpan Lari</button>
+        </div>
+      <
