@@ -1,17 +1,23 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0B0E11">
 <title>MY FIT JOURNEY – Personal Fitness & Health Tracker</title>
+<!-- Konfigurasi PWA & Ikon untuk GitHub Pages / PWABuilder -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B0E11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="1798340566866.jpg">
 <style>
   :root {
     --bg: #0B0E11;
     --bg-deep: #10141A;
-    --card: #161C24;
-    --card-2: #1C2430;
-    --border: #26303C;
+    --card: #13171D;
+    --card-2: #1A2029;
+    --border: #242C37;
     --border-light: #334155;
     --text: #F8FAFC;
     --text-muted: #94A3B8;
@@ -37,7 +43,7 @@
     padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.45;
     overflow-x: hidden;
     min-height: 100vh;
@@ -45,7 +51,7 @@
 
   .tabular { font-variant-numeric: tabular-nums; }
 
-  /* Layout */
+  /* Header */
   .app-header {
     position: sticky;
     top: 0;
@@ -102,6 +108,7 @@
     flex-shrink: 0;
   }
 
+  /* Main Container */
   .main {
     max-width: 960px;
     margin: 0 auto;
@@ -150,12 +157,12 @@
   .muted { color: var(--text-muted); font-size: 12px; }
   .dim { color: var(--text-dim); font-size: 11px; }
 
-  /* Notice Banner (clean single flex row, never 3 columns) */
+  /* Single-row localStorage Banner */
   .notice-banner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     background: var(--bg-deep);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -170,11 +177,14 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .notice-left svg { flex-shrink: 0; color: var(--lime); }
 
-  /* Grid helpers */
+  /* Grids */
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -184,7 +194,7 @@
     .main { padding: 20px 20px 110px 20px; }
   }
 
-  /* Buttons */
+  /* Buttons (comfortable tap target min-height 40px) */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -199,11 +209,11 @@
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.08s ease, background 0.15s ease;
     text-decoration: none;
   }
   .btn:active { transform: scale(0.97); }
-  .btn-sm { min-height: 34px; padding: 0 11px; font-size: 12px; border-radius: 9px; }
+  .btn-sm { min-height: 36px; padding: 0 11px; font-size: 12px; border-radius: 9px; }
   .btn-lime {
     background: var(--lime);
     color: #0B0E11;
@@ -221,13 +231,7 @@
     color: var(--rose);
     border-color: rgba(251, 113, 133, 0.35);
   }
-  .btn-icon {
-    width: 38px;
-    height: 38px;
-    min-height: 38px;
-    padding: 0;
-    border-radius: 10px;
-  }
+  .btn-icon { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 10px; }
   .btn-block { width: 100%; }
 
   /* Inputs */
@@ -280,17 +284,12 @@
     overflow: hidden;
   }
   .bar-track.sm { height: 6px; border: none; background: #222B36; }
-  .bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.35s ease;
-  }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
 
-  /* Hero numbers */
   .hero-num { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
   .kpi-num { font-size: 20px; font-weight: 800; line-height: 1.2; margin-top: 4px; }
 
-  /* Calorie Ring layout */
+  /* Calorie Ring */
   .ring-row { display: flex; align-items: center; gap: 16px; }
   .ring-wrap { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
   .ring-center {
@@ -305,7 +304,7 @@
   .ring-val { font-size: 19px; font-weight: 800; line-height: 1; }
   .ring-lbl { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
 
-  /* Horizontal scroll pills */
+  /* Scroll Pills */
   .pills {
     display: flex;
     gap: 6px;
@@ -332,7 +331,7 @@
     border-color: var(--lime);
   }
 
-  /* Checklist row */
+  /* Checklist Row */
   .check-row {
     display: flex;
     align-items: center;
@@ -343,6 +342,7 @@
     border-radius: 12px;
     margin-bottom: 8px;
     cursor: pointer;
+    min-height: 44px;
   }
   .check-row.done { border-color: rgba(163, 230, 53, 0.35); }
   .check-box {
@@ -357,14 +357,11 @@
     flex-shrink: 0;
     color: #0B0E11;
   }
-  .check-row.done .check-box {
-    background: var(--lime);
-    border-color: var(--lime);
-  }
+  .check-row.done .check-box { background: var(--lime); border-color: var(--lime); }
   .check-text { font-size: 13px; font-weight: 600; flex: 1; min-width: 0; }
   .check-row.done .check-text { text-decoration: line-through; color: var(--text-dim); }
 
-  /* Rest Timer bar */
+  /* Rest Timer Bar */
   .timer-bar {
     display: none;
     background: var(--bg-deep);
@@ -383,20 +380,20 @@
   }
   .timer-clock { font-size: 20px; font-weight: 800; color: var(--lime); }
 
-  /* Bottom Navigation */
+  /* Fixed Bottom Navigation */
   .bottom-nav {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 50;
-    background: rgba(16, 20, 26, 0.96);
+    background: rgba(19, 23, 29, 0.96);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    padding: 6px 2px calc(8px + env(safe-area-inset-bottom, 0px)) 2px;
+    padding: 6px 2px calc(10px + env(safe-area-inset-bottom, 0px)) 2px;
   }
   .nav-btn {
     background: transparent;
@@ -407,7 +404,7 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    min-height: 46px;
+    min-height: 48px;
     padding: 2px;
     font-size: 10px;
     font-weight: 600;
@@ -421,15 +418,12 @@
     position: fixed;
     inset: 0;
     z-index: 80;
-    background: rgba(0, 0, 0, 0.72);
+    background: rgba(0, 0, 0, 0.74);
     align-items: flex-end;
     justify-content: center;
-    padding: 0;
   }
   .overlay.open { display: flex; }
-  @media (min-width: 640px) {
-    .overlay { align-items: center; padding: 16px; }
-  }
+  @media (min-width: 640px) { .overlay { align-items: center; padding: 16px; } }
   .sheet {
     background: var(--bg-deep);
     border: 1px solid var(--border);
@@ -449,18 +443,8 @@
     align-items: center;
     justify-content: space-between;
   }
-  .sheet-body {
-    padding: 14px 16px;
-    overflow-y: auto;
-    flex: 1;
-  }
-  .chat-msg {
-    padding: 10px 12px;
-    border-radius: 12px;
-    font-size: 13px;
-    margin-bottom: 8px;
-    line-height: 1.5;
-  }
+  .sheet-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+  .chat-msg { padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 8px; line-height: 1.5; }
   .chat-bot { background: var(--card); border: 1px solid var(--border); margin-right: 24px; }
   .chat-user { background: var(--lime-soft); border: 1px solid rgba(163,230,53,0.35); margin-left: 24px; }
 
@@ -487,7 +471,7 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* Toggle buttons */
+  /* Segmented Control */
   .seg {
     display: inline-flex;
     background: var(--bg);
@@ -505,18 +489,11 @@
     padding: 6px 10px;
     border-radius: 7px;
     cursor: pointer;
+    min-height: 32px;
   }
-  .seg button.active {
-    background: var(--lime);
-    color: #0B0E11;
-  }
+  .seg button.active { background: var(--lime); color: #0B0E11; }
 
-  .row-between {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .flex-wrap { flex-wrap: wrap; }
   .svg-chart { width: 100%; height: 170px; display: block; }
   .list-item {
@@ -546,7 +523,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
     </div>
     <div style="min-width:0">
-      <h1 class="brand-title" id="header-title">MY FIT JOURNEY</h1>
+      <h1 class="brand-title">MY FIT JOURNEY</h1>
       <p class="brand-sub" id="header-date">-</p>
     </div>
   </div>
@@ -567,7 +544,7 @@
   <div class="timer-inner">
     <div style="display:flex;align-items:center;gap:10px">
       <span class="timer-clock tabular" id="timer-clock">01:30</span>
-      <span class="muted">Rest Timer Solo</span>
+      <span class="muted">Rest Timer</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
       <button type="button" class="btn btn-sm" data-preset="60">60s</button>
@@ -582,14 +559,14 @@
 <!-- MAIN CONTENT -->
 <main class="main">
 
-  <!-- ==================== TAB 1: DASHBOARD ==================== -->
+  <!-- ==================== TAB 1: HOME (DASHBOARD) ==================== -->
   <section id="tab-dashboard" class="tab-panel active">
     <div class="notice-banner">
       <div class="notice-left">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-        <span>Data tersimpan otomatis di browser ini</span>
+        <span>Data tersimpan otomatis di HP ini</span>
       </div>
-      <button type="button" class="btn btn-sm btn-lime-soft" data-goto="profile" style="min-height:30px;padding:0 10px;">Backup</button>
+      <button type="button" class="btn btn-sm btn-lime-soft" data-goto="profile" style="min-height:32px;padding:0 10px;">Backup</button>
     </div>
 
     <div class="grid-hero">
@@ -599,15 +576,15 @@
           <div>
             <p class="card-kicker">Berat Badan vs Target</p>
             <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px" class="tabular">
-              <span class="hero-num" id="dash-cur-w">50.7</span>
+              <span class="hero-num" id="dash-cur-w">52.0</span>
               <span class="muted">kg / <strong style="color:var(--text)" id="dash-tar-w">60.0</strong> kg</span>
             </div>
           </div>
-          <span class="badge badge-amber tabular" id="dash-bmi-badge">BMI 17.5</span>
+          <span class="badge badge-amber tabular" id="dash-bmi-badge">BMI 18.0</span>
         </div>
 
         <div class="row-between" style="font-size:12px;margin-bottom:6px">
-          <span class="muted">Progres Weight Gain</span>
+          <span class="muted">Progres Target BB</span>
           <strong style="color:var(--lime)" class="tabular" id="dash-w-pct">0%</strong>
         </div>
         <div class="bar-track" style="margin-bottom:12px">
@@ -621,11 +598,11 @@
           </div>
           <div class="card-sub">
             <div class="dim">Tersisa</div>
-            <div style="font-size:14px;font-weight:800;margin-top:2px" id="dash-w-rem">9.3 kg</div>
+            <div style="font-size:14px;font-weight:800;margin-top:2px" id="dash-w-rem">8.0 kg</div>
           </div>
           <div class="card-sub">
             <div class="dim">Awal</div>
-            <div style="font-size:14px;font-weight:800;color:var(--text-muted);margin-top:2px" id="dash-w-init">50.7 kg</div>
+            <div style="font-size:14px;font-weight:800;color:var(--text-muted);margin-top:2px" id="dash-w-init">52.0 kg</div>
           </div>
         </div>
       </div>
@@ -635,1506 +612,23 @@
         <div class="ring-row">
           <div class="ring-wrap">
             <svg viewBox="0 0 120 120" width="112" height="112" style="transform:rotate(-90deg)">
-              <circle cx="60" cy="60" r="50" fill="none" stroke="#26303C" stroke-width="10"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#242C37" stroke-width="10"/>
               <circle id="dash-cal-ring" cx="60" cy="60" r="50" fill="none" stroke="#A3E635" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
             </svg>
             <div class="ring-center tabular">
-              <span class="ring-val" id="dash-cal-rem">2500</span>
+              <span class="ring-val" id="dash-cal-rem">2609</span>
               <span class="ring-lbl" id="dash-cal-rem-lbl">sisa kkal</span>
             </div>
           </div>
           <div style="flex:1;min-width:0">
             <div class="row-between" style="margin-bottom:6px">
               <span class="card-kicker">Kalori Hari Ini</span>
-              <span style="font-size:12px;font-weight:700" class="tabular"><span id="dash-cal-in">0</span>/<span id="dash-cal-tar">2500</span></span>
+              <span style="font-size:12px;font-weight:700" class="tabular"><span id="dash-cal-in">0</span>/<span id="dash-cal-tar">2609</span></span>
             </div>
             <button type="button" data-goto="profile" class="btn btn-sm btn-block" style="justify-content:space-between;min-height:30px;padding:0 10px;margin-bottom:10px;font-size:11px;background:var(--bg-deep)">
-              <span id="dash-bmi-rec-lbl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Auto BMI: Surplus +350</span>
+              <span id="dash-bmi-rec-lbl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Auto BMI: Surplus +350 kcal</span>
               <span style="color:var(--lime)">Atur</span>
             </button>
             <div style="font-size:11px" class="tabular">
-              <div class="row-between" style="margin-bottom:2px"><span class="muted">Protein</span><strong style="color:var(--sky)" id="dash-p-txt">0/91g</strong></div>
-              <div class="bar-track sm" style="margin-bottom:6px"><div class="bar-fill" id="dash-p-bar" style="width:0%;background:var(--sky)"></div></div>
-              <div class="row-between" style="margin-bottom:2px"><span class="muted">Carbs</span><strong style="color:var(--amber)" id="dash-c-txt">0/350g</strong></div>
-              <div class="bar-track sm" style="margin-bottom:6px"><div class="bar-fill" id="dash-c-bar" style="width:0%;background:var(--amber)"></div></div>
-              <div class="row-between" style="margin-bottom:2px"><span class="muted">Fat</span><strong style="color:var(--rose)" id="dash-f-txt">0/75g</strong></div>
-              <div class="bar-track sm"><div class="bar-fill" id="dash-f-bar" style="width:0%;background:var(--rose)"></div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4 KPI cards -->
-    <div class="grid-2" style="margin-bottom:14px">
-      <div class="card" style="margin:0">
-        <div class="dim">Today's Workout</div>
-        <div class="kpi-num tabular" style="color:var(--lime)" id="dash-today-wo-pct">0%</div>
-        <div class="dim" id="dash-today-wo-title" style="margin-top:2px">-</div>
-      </div>
-      <div class="card" style="margin:0">
-        <div class="dim">Weekly Workout</div>
-        <div class="kpi-num tabular" id="dash-wk-wo-pct">0%</div>
-        <div class="dim" id="dash-wk-wo-sub" style="margin-top:2px">0 sesi selesai</div>
-      </div>
-      <div class="card" style="margin:0">
-        <div class="dim">Weekly Running</div>
-        <div class="kpi-num tabular"><span id="dash-wk-run">0.0</span> <span class="muted" style="font-weight:500">km</span></div>
-        <div class="dim" style="margin-top:2px">7 hari terakhir</div>
-      </div>
-      <div class="card" style="margin:0">
-        <div class="dim">Daily Habits</div>
-        <div class="kpi-num tabular" id="dash-hab-pct">0%</div>
-        <div class="dim" id="dash-hab-sub" style="margin-top:2px">0 / 7 selesai</div>
-      </div>
-    </div>
-
-    <!-- Recent Weight Chart -->
-    <div class="card">
-      <div class="row-between" style="margin-bottom:8px">
-        <h2 class="card-title" style="margin:0">Grafik Berat Badan</h2>
-        <button type="button" class="btn btn-sm btn-lime-soft" data-goto="profile">+ Catat BB</button>
-      </div>
-      <div id="dash-weight-chart"></div>
-    </div>
-
-    <!-- Daily Habits Quick Check -->
-    <div class="card">
-      <div class="row-between" style="margin-bottom:10px">
-        <h2 class="card-title" style="margin:0">Habit Hari Ini</h2>
-        <button type="button" class="btn btn-sm" data-goto="progress">Lihat Semua</button>
-      </div>
-      <div id="dash-habits"></div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 2: WORKOUT ==================== -->
-  <section id="tab-workout" class="tab-panel">
-    <div class="row-between flex-wrap" style="margin-bottom:10px">
-      <div>
-        <h2 class="card-title" style="font-size:18px">Jadwal Workout Mingguan</h2>
-        <p class="muted" style="margin:2px 0 0 0">Fokus olahraga solo: Gym & Running.</p>
-      </div>
-      <input type="date" id="wo-date" class="input tabular" style="width:auto;min-height:36px">
-    </div>
-
-    <div class="pills" id="wo-day-pills" style="margin-bottom:12px"></div>
-
-    <div class="card">
-      <div class="row-between flex-wrap" style="margin-bottom:8px">
-        <div>
-          <h3 class="card-title" id="wo-day-title" style="font-size:15px">MONDAY – CHEST & BICEPS</h3>
-          <p class="muted tabular" id="wo-day-sub" style="margin:0">0% selesai</p>
-        </div>
-        <div style="display:flex;gap:6px">
-          <button type="button" class="btn btn-sm btn-lime-soft" id="btn-wo-run" style="display:none">Log Lari</button>
-          <button type="button" class="btn btn-sm btn-lime" id="btn-add-ex">+ Latihan</button>
-        </div>
-      </div>
-      <div class="bar-track" style="margin-bottom:14px">
-        <div class="bar-fill" id="wo-bar" style="width:0%;background:var(--lime)"></div>
-      </div>
-
-      <div id="wo-list"></div>
-
-      <div class="field" style="margin-top:12px;margin-bottom:0">
-        <label for="wo-notes">Catatan Sesi Latihan</label>
-        <textarea id="wo-notes" placeholder="Catat stamina, beban, atau evaluasi sesi hari ini..."></textarea>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 3: RUNNING ==================== -->
-  <section id="tab-running" class="tab-panel">
-    <div style="margin-bottom:12px">
-      <h2 class="card-title" style="font-size:18px">Running Tracker</h2>
-      <p class="muted" style="margin:2px 0 0 0">Pace & kecepatan dihitung otomatis dari jarak dan durasi.</p>
-    </div>
-
-    <div class="grid-2" style="margin-bottom:14px">
-      <div class="card" style="margin:0"><div class="dim">Total Jarak</div><div class="kpi-num tabular" style="color:var(--lime)"><span id="run-total">0.0</span> km</div></div>
-      <div class="card" style="margin:0"><div class="dim">Total Sesi</div><div class="kpi-num tabular" id="run-sessions">0</div></div>
-      <div class="card" style="margin:0"><div class="dim">Avg Pace</div><div class="kpi-num tabular" id="run-avg-pace">-</div></div>
-      <div class="card" style="margin:0"><div class="dim">Terjauh / Minggu Ini</div><div class="kpi-num tabular" style="font-size:16px"><span id="run-long">0.0</span> / <span id="run-week">0.0</span> km</div></div>
-    </div>
-
-    <form id="form-run" class="card">
-      <h3 class="card-title" style="margin-bottom:10px" id="form-run-title">Catat Aktivitas Lari</h3>
-      <input type="hidden" id="run-edit-id">
-      <div class="grid-2">
-        <div class="field">
-          <label for="run-date">Tanggal</label>
-          <input type="date" id="run-date" class="input tabular" required>
-        </div>
-        <div class="field">
-          <label for="run-type">Tipe</label>
-          <select id="run-type">
-            <option value="Easy Run">Easy Run</option>
-            <option value="Interval Run">Interval Run</option>
-            <option value="Long Run">Long Run</option>
-            <option value="Tempo">Tempo</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="run-dist">Jarak (km)</label>
-          <input type="number" step="0.01" min="0.1" id="run-dist" class="input tabular" placeholder="3.50" required>
-        </div>
-        <div class="field">
-          <label for="run-dur">Durasi (MM:SS atau menit)</label>
-          <input type="text" id="run-dur" class="input tabular" placeholder="25:30" required>
-        </div>
-      </div>
-      <div class="card-sub row-between tabular" style="margin-bottom:10px;font-size:12px">
-        <span class="muted">Pace: <strong style="color:var(--lime)" id="run-live-pace">-</strong></span>
-        <span class="muted">Speed: <strong id="run-live-speed">-</strong></span>
-      </div>
-      <div class="field">
-        <label for="run-notes">Catatan</label>
-        <input type="text" id="run-notes" class="input" placeholder="Cuaca, rute, kondisi napas...">
-      </div>
-      <div style="display:flex;gap:8px">
-        <button type="submit" class="btn btn-lime btn-block">Simpan Lari</button>
-        <button type="button" class="btn" id="btn-run-cancel" style="display:none">Batal</button>
-      </div>
-    </form>
-
-    <div class="card">
-      <h3 class="card-title" style="margin-bottom:8px">Grafik Riwayat Lari (km)</h3>
-      <div id="run-chart"></div>
-    </div>
-
-    <div class="card">
-      <h3 class="card-title" style="margin-bottom:8px">Personal Records (Estimasi / Terbaik)</h3>
-      <div class="grid-4 tabular" id="run-prs"></div>
-    </div>
-
-    <div class="card">
-      <h3 class="card-title" style="margin-bottom:8px">Riwayat Lari</h3>
-      <div id="run-history"></div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 4: NUTRITION ==================== -->
-  <section id="tab-nutrition" class="tab-panel">
-    <div class="row-between flex-wrap" style="margin-bottom:10px">
-      <div>
-        <h2 class="card-title" style="font-size:18px">Nutrition & Calorie Tracker</h2>
-        <p class="muted" style="margin:2px 0 0 0">Estimasi nutrisi otomatis dari database lokal Indonesia.</p>
-      </div>
-      <input type="date" id="nut-date" class="input tabular" style="width:auto;min-height:36px">
-    </div>
-
-    <div class="card">
-      <div class="row-between flex-wrap tabular" style="margin-bottom:6px">
-        <div><span class="muted">Masuk:</span> <strong style="font-size:20px" id="nut-in">0</strong> <span class="muted">/ <span id="nut-tar">2500</span> kcal</span></div>
-        <strong style="font-size:13px;color:var(--lime)" id="nut-rem">Sisa 2500 kcal</strong>
-      </div>
-      <div class="card-sub row-between flex-wrap" style="margin-bottom:10px;padding:8px 10px;font-size:11px">
-        <span id="nut-bmi-info">BMI 17.5 • Auto Surplus +350 kcal</span>
-        <button type="button" data-goto="profile" style="background:none;border:none;color:var(--lime);font-weight:700;cursor:pointer;padding:0">Ubah</button>
-      </div>
-      <div class="bar-track" style="margin-bottom:10px"><div class="bar-fill" id="nut-bar" style="width:0%;background:var(--lime)"></div></div>
-      <div class="grid-3 tabular" style="font-size:11px">
-        <div class="card-sub" style="padding:8px">
-          <div class="row-between"><span class="muted">Protein</span><strong style="color:var(--sky)" id="nut-p-txt">0/91g</strong></div>
-          <div class="bar-track sm" style="margin-top:4px"><div class="bar-fill" id="nut-p-bar" style="width:0%;background:var(--sky)"></div></div>
-        </div>
-        <div class="card-sub" style="padding:8px">
-          <div class="row-between"><span class="muted">Carbs</span><strong style="color:var(--amber)" id="nut-c-txt">0/350g</strong></div>
-          <div class="bar-track sm" style="margin-top:4px"><div class="bar-fill" id="nut-c-bar" style="width:0%;background:var(--amber)"></div></div>
-        </div>
-        <div class="card-sub" style="padding:8px">
-          <div class="row-between"><span class="muted">Fat</span><strong style="color:var(--rose)" id="nut-f-txt">0/75g</strong></div>
-          <div class="bar-track sm" style="margin-top:4px"><div class="bar-fill" id="nut-f-bar" style="width:0%;background:var(--rose)"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Natural Language Local Estimator -->
-    <div class="card">
-      <div class="row-between flex-wrap" style="margin-bottom:8px">
-        <h3 class="card-title" style="margin:0">Input Makanan Bahasa Natural</h3>
-        <span class="badge badge-amber">Estimasi Database Lokal (Fallback)</span>
-      </div>
-      <div class="field">
-        <textarea id="nut-nl-input" placeholder="Contoh: nasi putih 200 gram, telur ceplok 2 butir, dada ayam goreng 100 gram"></textarea>
-      </div>
-      <div class="row-between flex-wrap" style="margin-bottom:8px">
-        <select id="nut-nl-meal" style="width:auto;min-height:38px">
-          <option value="Breakfast">Breakfast</option>
-          <option value="Lunch" selected>Lunch</option>
-          <option value="Dinner">Dinner</option>
-          <option value="Snacks">Snacks</option>
-        </select>
-        <button type="button" class="btn btn-lime" id="btn-nut-parse">Hitung Estimasi</button>
-      </div>
-      <p class="dim" style="margin:0">Catatan: Hasil kalori adalah estimasi yang bergantung pada ukuran porsi, bahan, dan metode memasak.</p>
-
-      <div id="nut-preview" class="card-sub" style="display:none;margin-top:10px">
-        <div id="nut-preview-items"></div>
-        <div class="row-between" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
-          <strong style="font-size:13px;color:var(--lime)" class="tabular" id="nut-preview-total">Total: 0 kcal</strong>
-          <div style="display:flex;gap:6px">
-            <button type="button" class="btn btn-sm" id="btn-nut-cancel">Batal</button>
-            <button type="button" class="btn btn-sm btn-lime" id="btn-nut-save-nl">Tambahkan</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Search DB -->
-    <div class="card">
-      <h3 class="card-title" style="margin-bottom:8px">Cari Database Makanan Lokal</h3>
-      <input type="text" id="nut-db-search" class="input" placeholder="Cari: nasi, telur, ayam, tempe, pisang, susu, ikan..." style="margin-bottom:10px">
-      <div id="nut-db-list" style="max-height:220px;overflow-y:auto"></div>
-    </div>
-
-    <!-- Manual Entry -->
-    <form id="form-food" class="card">
-      <h3 class="card-title" style="margin-bottom:10px">Input Manual Makanan</h3>
-      <div class="grid-2">
-        <div class="field"><label>Nama Makanan</label><input type="text" id="mf-name" class="input" placeholder="Mis: Bubur ayam" required></div>
-        <div class="field"><label>Porsi</label><input type="text" id="mf-portion" class="input" placeholder="1 mangkok"></div>
-      </div>
-      <div class="grid-4">
-        <div class="field"><label>kcal</label><input type="number" id="mf-cal" class="input tabular" required></div>
-        <div class="field"><label>Prot (g)</label><input type="number" step="0.1" id="mf-p" class="input tabular" value="0"></div>
-        <div class="field"><label>Carb (g)</label><input type="number" step="0.1" id="mf-c" class="input tabular" value="0"></div>
-        <div class="field"><label>Fat (g)</label><input type="number" step="0.1" id="mf-f" class="input tabular" value="0"></div>
-      </div>
-      <div class="row-between">
-        <select id="mf-meal" style="width:auto;min-height:40px">
-          <option value="Breakfast">Breakfast</option>
-          <option value="Lunch">Lunch</option>
-          <option value="Dinner">Dinner</option>
-          <option value="Snacks">Snacks</option>
-        </select>
-        <button type="submit" class="btn btn-lime">Simpan Manual</button>
-      </div>
-    </form>
-
-    <!-- Daily Journal -->
-    <div id="nut-journal"></div>
-  </section>
-
-  <!-- ==================== TAB 5: PROGRESS ==================== -->
-  <section id="tab-progress" class="tab-panel">
-    <div style="margin-bottom:12px">
-      <h2 class="card-title" style="font-size:18px">Progress, Habits & Recovery</h2>
-      <p class="muted" style="margin:2px 0 0 0">Evaluasi mingguan, kekuatan gym, kebiasaan harian, dan tidur.</p>
-    </div>
-
-    <div class="pills" style="margin-bottom:12px">
-      <button type="button" class="pill active" data-sub="overview">Laporan</button>
-      <button type="button" class="pill" data-sub="gym">Gym PR</button>
-      <button type="button" class="pill" data-sub="habits">Habits</button>
-      <button type="button" class="pill" data-sub="recovery">Sleep & Recovery</button>
-    </div>
-
-    <div id="sub-overview" class="sub-panel">
-      <div class="card">
-        <h3 class="card-title" style="color:var(--lime);margin-bottom:8px">Laporan 7 Hari Terakhir</h3>
-        <div id="rep-weekly" class="tabular"></div>
-      </div>
-      <div class="card">
-        <h3 class="card-title" style="margin-bottom:8px">Laporan 30 Hari Terakhir</h3>
-        <div id="rep-monthly" class="tabular"></div>
-      </div>
-    </div>
-
-    <div id="sub-gym" class="sub-panel" style="display:none">
-      <form id="form-gym" class="card">
-        <h3 class="card-title" style="margin-bottom:10px">Catat Kekuatan Gym</h3>
-        <div class="grid-2">
-          <div class="field"><label>Tanggal</label><input type="date" id="gl-date" class="input tabular" required></div>
-          <div class="field"><label>Muscle Group</label>
-            <select id="gl-muscle">
-              <option>Chest</option><option>Biceps</option><option>Back</option><option>Triceps</option><option>Shoulders</option><option>Legs</option><option>Core</option>
-            </select>
-          </div>
-        </div>
-        <div class="field"><label>Nama Exercise</label><input type="text" id="gl-ex" class="input" placeholder="Mis: Bench Press" required></div>
-        <div class="grid-3">
-          <div class="field"><label>Sets</label><input type="number" id="gl-sets" class="input tabular" value="3" required></div>
-          <div class="field"><label>Reps</label><input type="number" id="gl-reps" class="input tabular" value="10" required></div>
-          <div class="field"><label>Beban (kg)</label><input type="number" step="0.5" id="gl-w" class="input tabular" placeholder="40" required></div>
-        </div>
-        <button type="submit" class="btn btn-lime btn-block">Simpan Gym Log</button>
-      </form>
-
-      <div class="card">
-        <div class="row-between" style="margin-bottom:8px">
-          <h3 class="card-title" style="margin:0">Grafik Progres Beban</h3>
-          <select id="gl-filter" style="width:auto;min-height:34px;font-size:12px"></select>
-        </div>
-        <div id="gym-chart"></div>
-      </div>
-
-      <div class="card">
-        <h3 class="card-title" style="margin-bottom:8px">Personal Records (Max kg)</h3>
-        <div id="gym-prs"></div>
-      </div>
-    </div>
-
-    <div id="sub-habits" class="sub-panel" style="display:none">
-      <div class="card">
-        <div class="row-between flex-wrap" style="margin-bottom:10px">
-          <div>
-            <h3 class="card-title" style="margin:0">Daily Habit Tracker</h3>
-            <p class="muted tabular" style="margin:2px 0 0 0">Hari ini: <strong style="color:var(--lime)" id="hab-daily-pct">0%</strong> • 7 hari: <strong id="hab-week-pct">0%</strong></p>
-          </div>
-          <input type="date" id="hab-date" class="input tabular" style="width:auto;min-height:36px">
-        </div>
-        <div id="hab-full-list"></div>
-      </div>
-    </div>
-
-    <div id="sub-recovery" class="sub-panel" style="display:none">
-      <form id="form-rec" class="card">
-        <h3 class="card-title" style="margin-bottom:10px">Log Tidur & Recovery</h3>
-        <div class="grid-2">
-          <div class="field"><label>Tanggal</label><input type="date" id="rc-date" class="input tabular" required></div>
-          <div class="field"><label>Durasi Tidur (jam)</label><input type="number" step="0.5" min="0" max="24" id="rc-hrs" class="input tabular" value="7.5" required></div>
-        </div>
-        <div class="grid-3">
-          <div class="field"><label>Kualitas (1-5)</label><input type="number" min="1" max="5" id="rc-qual" class="input tabular" value="4"></div>
-          <div class="field"><label>Energi (1-5)</label><input type="number" min="1" max="5" id="rc-energy" class="input tabular" value="4"></div>
-          <div class="field"><label>Soreness (1-5)</label><input type="number" min="1" max="5" id="rc-sore" class="input tabular" value="2"></div>
-        </div>
-        <label class="check-row" style="margin-bottom:10px">
-          <input type="checkbox" id="rc-rest" style="width:18px;height:18px;accent-color:#A3E635">
-          <span class="check-text">Rest Day</span>
-        </label>
-        <button type="submit" class="btn btn-lime btn-block">Simpan Recovery</button>
-      </form>
-
-      <div class="card">
-        <h3 class="card-title" style="margin-bottom:6px">Ringkasan Pemulihan</h3>
-        <div class="card-sub muted" id="rc-summary">Belum ada catatan tidur. Mulai catat untuk melihat korelasi sederhana dengan energi latihan.</div>
-        <p class="dim" style="margin:8px 0 10px 0">Info ini bersifat edukatif dan bukan diagnosis medis.</p>
-        <div id="rc-history"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 6: PROFILE ==================== -->
-  <section id="tab-profile" class="tab-panel">
-    <div style="margin-bottom:12px">
-      <h2 class="card-title" style="font-size:18px">Profil & Target Kalori BMI</h2>
-      <p class="muted" style="margin:2px 0 0 0">Kalkulasi otomatis Mifflin-St Jeor & kategori BMI.</p>
-    </div>
-
-    <div class="grid-2" style="margin-bottom:14px">
-      <div class="card" style="margin:0"><div class="dim">BMR</div><div class="kpi-num tabular" id="pf-bmr">-</div></div>
-      <div class="card" style="margin:0"><div class="dim">TDEE</div><div class="kpi-num tabular" id="pf-tdee">-</div></div>
-      <div class="card" style="margin:0"><div class="dim">Target Kalori</div><div class="kpi-num tabular" style="color:var(--lime)" id="pf-target">-</div></div>
-      <div class="card" style="margin:0"><div class="dim">BMI Saat Ini</div><div class="kpi-num tabular" id="pf-bmi">-</div></div>
-    </div>
-
-    <!-- BMI Recommendation Card -->
-    <div class="card" style="border-color:rgba(163,230,53,0.35)">
-      <div class="row-between flex-wrap" style="margin-bottom:8px">
-        <h3 class="card-title" style="margin:0">Rekomendasi Berdasarkan BMI</h3>
-        <span class="badge badge-amber tabular" id="pf-bmi-badge">BMI 17.5 • Underweight</span>
-      </div>
-      <p class="muted" id="pf-bmi-advice" style="margin:0 0 10px 0"></p>
-      <div class="grid-3 tabular" style="text-align:center">
-        <div class="card-sub"><div class="dim">Protein</div><strong style="color:var(--sky);font-size:12px" id="pf-rec-p">-</strong></div>
-        <div class="card-sub"><div class="dim">Fat</div><strong style="color:var(--rose);font-size:12px" id="pf-rec-f">-</strong></div>
-        <div class="card-sub"><div class="dim">Carbs</div><strong style="color:var(--amber);font-size:12px" id="pf-rec-c">-</strong></div>
-      </div>
-    </div>
-
-    <!-- Profile Form -->
-    <form id="form-profile" class="card">
-      <h3 class="card-title" style="margin-bottom:10px">Edit Data Profil</h3>
-      <div class="grid-2">
-        <div class="field"><label>Gender</label>
-          <select id="p-gender"><option value="Male">Male</option><option value="Female">Female</option></select>
-        </div>
-        <div class="field"><label>Usia (tahun)</label><input type="number" id="p-age" class="input tabular" required></div>
-        <div class="field"><label>Tinggi (cm)</label><input type="number" id="p-height" class="input tabular" required></div>
-        <div class="field"><label>Target BB (kg)</label><input type="number" step="0.1" id="p-tar-w" class="input tabular" required></div>
-        <div class="field"><label>BB Awal (kg)</label><input type="number" step="0.1" id="p-init-w" class="input tabular" required></div>
-        <div class="field"><label>Aktivitas</label>
-          <select id="p-act">
-            <option value="1.2">Sedentary (1.2)</option>
-            <option value="1.375">Light (1.375)</option>
-            <option value="1.55">Moderate (1.55)</option>
-            <option value="1.725">Very Active (1.725)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="card-sub" style="margin-bottom:10px">
-        <div class="row-between" style="margin-bottom:8px">
-          <strong style="font-size:12px">Mode Target Kalori</strong>
-          <div class="seg">
-            <button type="button" id="seg-auto" class="active">Auto BMI</button>
-            <button type="button" id="seg-manual">Manual</button>
-          </div>
-        </div>
-        <div id="manual-presets" style="display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          <button type="button" class="btn btn-sm preset-adj" data-adj="400">+400</button>
-          <button type="button" class="btn btn-sm preset-adj" data-adj="350">+350</button>
-          <button type="button" class="btn btn-sm preset-adj" data-adj="200">+200</button>
-          <button type="button" class="btn btn-sm preset-adj" data-adj="0">0</button>
-          <button type="button" class="btn btn-sm preset-adj" data-adj="-300">-300</button>
-          <button type="button" class="btn btn-sm preset-adj" data-adj="-400">-400</button>
-          <button type="button" class="btn btn-sm preset-adj" data-adj="-500">-500</button>
-        </div>
-        <div class="grid-3">
-          <div class="field" style="margin:0"><label>Adj (kcal)</label><input type="number" id="p-adj" class="input tabular"></div>
-          <div class="field" style="margin:0"><label>Prot (g/kg)</label><input type="number" step="0.1" id="p-prot-r" class="input tabular"></div>
-          <div class="field" style="margin:0"><label>Fat (%)</label><input type="number" id="p-fat-r" class="input tabular"></div>
-        </div>
-      </div>
-
-      <button type="submit" class="btn btn-lime btn-block">Simpan Profil</button>
-    </form>
-
-    <!-- Body Weight Log -->
-    <div class="card">
-      <h3 class="card-title" style="margin-bottom:10px">Catat Berat Badan</h3>
-      <form id="form-weight" class="grid-2" style="margin-bottom:10px">
-        <input type="date" id="w-date" class="input tabular" required>
-        <div style="display:flex;gap:6px">
-          <input type="number" step="0.1" id="w-val" class="input tabular" placeholder="kg" required>
-          <button type="submit" class="btn btn-lime">Log</button>
-        </div>
-      </form>
-      <div id="w-list"></div>
-    </div>
-
-    <!-- Backup & Reset -->
-    <div class="card">
-      <h3 class="card-title" style="margin-bottom:6px">Backup & Data (localStorage)</h3>
-      <p class="muted" style="margin:0 0 10px 0">Export data agar aman saat ganti HP atau hapus cache browser.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">
-        <button type="button" class="btn btn-sm" id="btn-export-json">Export JSON</button>
-        <label class="btn btn-sm" style="cursor:pointer">
-          Import JSON
-          <input type="file" id="input-import" accept="application/json" style="display:none">
-        </label>
-        <button type="button" class="btn btn-sm btn-danger" id="btn-reset-all" style="margin-left:auto">Reset Data</button>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<!-- BOTTOM NAVIGATION (6 tabs with crisp inline SVGs) -->
-<nav class="bottom-nav" aria-label="Navigasi utama">
-  <button type="button" class="nav-btn active" data-tab="dashboard">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    <span>Home</span>
-  </button>
-  <button type="button" class="nav-btn" data-tab="workout">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5 17.5 17.5"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/></svg>
-    <span>Workout</span>
-  </button>
-  <button type="button" class="nav-btn" data-tab="running">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m7 21 3-6 2 2 3-5 4 2"/><path d="m6 12 3-3 4 2"/></svg>
-    <span>Running</span>
-  </button>
-  <button type="button" class="nav-btn" data-tab="nutrition">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
-    <span>Nutrition</span>
-  </button>
-  <button type="button" class="nav-btn" data-tab="progress">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-    <span>Progress</span>
-  </button>
-  <button type="button" class="nav-btn" data-tab="profile">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
-    <span>Profile</span>
-  </button>
-</nav>
-
-<!-- LOCAL FITNESS ASSISTANT DRAWER -->
-<div class="overlay" id="ai-overlay">
-  <div class="sheet">
-    <div class="sheet-head">
-      <div>
-        <strong style="font-size:14px">Fitness Assistant (Lokal)</strong>
-        <div class="dim">Membaca data BB, kalori, lari, & habit kamu</div>
-      </div>
-      <button type="button" class="btn btn-icon" id="btn-close-ai" aria-label="Tutup">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div style="padding:10px 14px;border-bottom:1px solid var(--border)" class="pills">
-      <button type="button" class="pill ai-q">Kurang berapa protein?</button>
-      <button type="button" class="pill ai-q">Evaluasi kalori hari ini</button>
-      <button type="button" class="pill ai-q">Progres BB & BMI</button>
-      <button type="button" class="pill ai-q">Progres lari saya</button>
-      <button type="button" class="pill ai-q">Menu murah tinggi kalori</button>
-    </div>
-    <div class="sheet-body" id="ai-messages">
-      <div class="chat-msg chat-bot">Halo! Saya membaca data aktualmu di aplikasi ini (BB, target BMI, kalori, protein, lari, dan habit). Tanyakan apa saja atau ketuk tombol cepat di atas.</div>
-    </div>
-    <form id="form-ai" style="padding:12px;border-top:1px solid var(--border);display:flex;gap:8px">
-      <input type="text" id="ai-input" class="input" placeholder="Tanya nutrisi, BB, gym, lari...">
-      <button type="submit" class="btn btn-lime">Kirim</button>
-    </form>
-  </div>
-</div>
-
-<script>
-(function() {
-  'use strict';
-
-  var STORAGE_KEY = 'my_fit_journey_v2';
-  var DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  var MEAL_CATS = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
-  var HABITS = [
-    { id: 'water', label: 'Minum air yang cukup' },
-    { id: 'cal', label: 'Makan sesuai target kalori' },
-    { id: 'prot', label: 'Penuhi target protein' },
-    { id: 'workout', label: 'Selesaikan workout hari ini' },
-    { id: 'sleep', label: 'Tidur 7–9 jam' },
-    { id: 'stretch', label: 'Stretching pagi' },
-    { id: 'weight', label: 'Catat berat badan' }
-  ];
-
-  var FOOD_DB = [
-    { name: 'Nasi putih', portion: '100 g', grams: 100, unit: 'g', cal: 130, p: 2.5, c: 28.5, f: 0.3, keys: ['nasi putih', 'nasi'] },
-    { name: 'Nasi goreng', portion: '1 piring', grams: 250, unit: 'piring', cal: 450, p: 13, c: 58, f: 18, keys: ['nasi goreng', 'nasgor'] },
-    { name: 'Telur rebus', portion: '1 butir', grams: 55, unit: 'butir', cal: 78, p: 6.3, c: 0.6, f: 5.3, keys: ['telur rebus', 'telur ayam', 'telur'] },
-    { name: 'Telur ceplok/dadar', portion: '1 butir', grams: 60, unit: 'butir', cal: 105, p: 6.3, c: 0.6, f: 8.5, keys: ['telur ceplok', 'telur dadar', 'ceplok', 'dadar'] },
-    { name: 'Dada ayam goreng', portion: '100 g', grams: 100, unit: 'g', cal: 216, p: 29, c: 0, f: 10, keys: ['dada ayam goreng', 'ayam goreng', 'dada ayam'] },
-    { name: 'Dada ayam bakar/rebus', portion: '100 g', grams: 100, unit: 'g', cal: 165, p: 31, c: 0, f: 3.6, keys: ['ayam bakar', 'ayam rebus', 'ayam panggang'] },
-    { name: 'Ayam geprek', portion: '1 potong', grams: 130, unit: 'potong', cal: 310, p: 26, c: 12, f: 18, keys: ['ayam geprek', 'geprek'] },
-    { name: 'Tempe goreng', portion: '1 potong', grams: 40, unit: 'potong', cal: 80, p: 7, c: 4, f: 4.5, keys: ['tempe goreng', 'tempe'] },
-    { name: 'Tahu goreng', portion: '1 potong', grams: 50, unit: 'potong', cal: 65, p: 5, c: 2, f: 4, keys: ['tahu goreng', 'tahu'] },
-    { name: 'Pisang', portion: '1 buah', grams: 100, unit: 'buah', cal: 89, p: 1.1, c: 22.8, f: 0.3, keys: ['pisang'] },
-    { name: 'Susu full cream', portion: '250 ml', grams: 250, unit: 'ml', cal: 155, p: 8, c: 12, f: 8.5, keys: ['susu full cream', 'susu'] },
-    { name: 'Oatmeal', portion: '50 g', grams: 50, unit: 'g', cal: 190, p: 6.5, c: 34, f: 3.5, keys: ['oatmeal', 'oat'] },
-    { name: 'Roti tawar/gandum', portion: '1 lembar', grams: 30, unit: 'lembar', cal: 75, p: 3, c: 13, f: 1.2, keys: ['roti tawar', 'roti gandum', 'roti'] },
-    { name: 'Mie goreng instan', portion: '1 bungkus', grams: 85, unit: 'bungkus', cal: 380, p: 8, c: 54, f: 14, keys: ['mie goreng', 'indomie', 'mie instan', 'mie'] },
-    { name: 'Ikan kembung/lele', portion: '100 g', grams: 100, unit: 'g', cal: 185, p: 21, c: 0, f: 11, keys: ['ikan kembung', 'ikan lele', 'lele', 'ikan'] },
-    { name: 'Daging sapi/rendang', portion: '100 g', grams: 100, unit: 'g', cal: 285, p: 24, c: 8, f: 17, keys: ['daging sapi', 'rendang', 'sapi'] },
-    { name: 'Alpukat', portion: '100 g', grams: 100, unit: 'g', cal: 160, p: 2, c: 8.5, f: 14.7, keys: ['alpukat'] },
-    { name: 'Kacang tanah', portion: '30 g', grams: 30, unit: 'g', cal: 170, p: 7.5, c: 5, f: 14.5, keys: ['kacang tanah', 'kacang'] },
-    { name: 'Selai kacang', portion: '1 sdm', grams: 16, unit: 'sdm', cal: 95, p: 4, c: 3, f: 8, keys: ['selai kacang'] },
-    { name: 'Whey protein', portion: '1 scoop', grams: 30, unit: 'scoop', cal: 120, p: 24, c: 3, f: 1.5, keys: ['whey protein', 'whey'] }
-  ];
-
-  function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function offsetKey(offset) {
-    var d = new Date();
-    d.setDate(d.getDate() + offset);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function dayNameFromKey(k) {
-    var p = k.split('-').map(Number);
-    var idx = new Date(p[0], p[1] - 1, p[2]).getDay();
-    return idx === 0 ? 'Sunday' : DAY_NAMES[idx - 1];
-  }
-  function $(id) { return document.getElementById(id); }
-
-  function defaultState() {
-    var t = todayKey();
-    return {
-      profile: {
-        gender: 'Male', age: 26, height: 170,
-        initialWeight: 50.7, currentWeight: 50.7, targetWeight: 60.0,
-        activityFactor: 1.55, targetMode: 'auto',
-        calorieAdj: 350, proteinRatio: 1.8, fatRatio: 27
-      },
-      weights: [{ id: 'w0', date: t, weight: 50.7 }],
-      schedule: {
-        Monday: { title: 'CHEST & BICEPS', type: 'gym', exercises: [
-          { id: 'm1', name: 'Bench Press', muscle: 'Chest', sets: 4, reps: '8-10', weight: 0 },
-          { id: 'm2', name: 'Incline Dumbbell Press', muscle: 'Chest', sets: 3, reps: '10-12', weight: 0 },
-          { id: 'm3', name: 'Chest Fly', muscle: 'Chest', sets: 3, reps: '12-15', weight: 0 },
-          { id: 'm4', name: 'Dumbbell Bicep Curl', muscle: 'Biceps', sets: 3, reps: '10-12', weight: 0 },
-          { id: 'm5', name: 'Hammer Curl', muscle: 'Biceps', sets: 3, reps: '10-12', weight: 0 },
-          { id: 'm6', name: 'Light Cardio', muscle: 'Core', sets: 1, reps: '10-15 min', weight: 0 }
-        ]},
-        Tuesday: { title: 'RUNNING', type: 'running', exercises: [
-          { id: 't1', name: 'Easy Run', muscle: 'Running', sets: 1, reps: '3-5 km', weight: 0 }
-        ]},
-        Wednesday: { title: 'BACK & TRICEPS', type: 'gym', exercises: [
-          { id: 'w1', name: 'Lat Pulldown', muscle: 'Back', sets: 4, reps: '8-12', weight: 0 },
-          { id: 'w2', name: 'Seated Cable Row', muscle: 'Back', sets: 3, reps: '10-12', weight: 0 },
-          { id: 'w3', name: 'One Arm Dumbbell Row', muscle: 'Back', sets: 3, reps: '10-12', weight: 0 },
-          { id: 'w4', name: 'Tricep Pushdown', muscle: 'Triceps', sets: 3, reps: '12-15', weight: 0 },
-          { id: 'w5', name: 'Overhead Tricep Extension', muscle: 'Triceps', sets: 3, reps: '10-12', weight: 0 }
-        ]},
-        Thursday: { title: 'RUNNING', type: 'running', exercises: [
-          { id: 'th1', name: 'Easy or Interval Run', muscle: 'Running', sets: 1, reps: '3-5 km', weight: 0 }
-        ]},
-        Friday: { title: 'SHOULDERS & LEGS', type: 'gym', exercises: [
-          { id: 'f1', name: 'Shoulder Press', muscle: 'Shoulders', sets: 4, reps: '8-10', weight: 0 },
-          { id: 'f2', name: 'Lateral Raise', muscle: 'Shoulders', sets: 3, reps: '12-15', weight: 0 },
-          { id: 'f3', name: 'Leg Press', muscle: 'Legs', sets: 3, reps: '10-12', weight: 0 },
-          { id: 'f4', name: 'Squat', muscle: 'Legs', sets: 4, reps: '8-10', weight: 0 },
-          { id: 'f5', name: 'Leg Curl', muscle: 'Legs', sets: 3, reps: '10-12', weight: 0 },
-          { id: 'f6', name: 'Calf Raise', muscle: 'Legs', sets: 4, reps: '15-20', weight: 0 }
-        ]},
-        Saturday: { title: 'OPTIONAL SOLO', type: 'other', exercises: [
-          { id: 'sa1', name: 'Light Running', muscle: 'Running', sets: 1, reps: 'Optional', weight: 0 },
-          { id: 'sa2', name: 'Walking', muscle: 'Core', sets: 1, reps: '20-30 min', weight: 0 },
-          { id: 'sa3', name: 'Core Workout', muscle: 'Core', sets: 3, reps: '12-15', weight: 0 },
-          { id: 'sa4', name: 'Stretching', muscle: 'Core', sets: 1, reps: '10 min', weight: 0 },
-          { id: 'sa5', name: 'Mobility Training', muscle: 'Core', sets: 1, reps: '10 min', weight: 0 }
-        ]},
-        Sunday: { title: 'REST & RECOVERY', type: 'rest', exercises: [
-          { id: 'su1', name: 'Rest Day', muscle: 'Core', sets: 1, reps: 'Full', weight: 0 },
-          { id: 'su2', name: 'Light Walking', muscle: 'Core', sets: 1, reps: '15-20 min', weight: 0 },
-          { id: 'su3', name: 'Stretching', muscle: 'Core', sets: 1, reps: '10 min', weight: 0 },
-          { id: 'su4', name: 'Weekly Progress Review', muscle: 'Core', sets: 1, reps: 'Review', weight: 0 }
-        ]}
-      },
-      workoutLogs: {},
-      runningLogs: [],
-      gymLogs: [],
-      foodLogs: {},
-      habitLogs: {},
-      recoveryLogs: []
-    };
-  }
-
-  function loadState() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (e) {}
-    return defaultState();
-  }
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  }
-
-  var state = loadState();
-  var activeTab = 'dashboard';
-  var woDate = todayKey();
-  var activeWoDay = dayNameFromKey(woDate);
-  var nutDate = todayKey();
-  var habDate = todayKey();
-  var nlPreview = [];
-
-  function toast(msg) {
-    var el = $('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function() { el.classList.remove('show'); }, 2200);
-  }
-
-  function getBmiRec(bmi, curW, tarW) {
-    if (bmi < 18.5) return {
-      label: 'Underweight', cls: 'badge-amber', adj: 350, strategy: 'Surplus +350 kcal',
-      advice: 'BMI ' + bmi + ' (Kurang Berat Badan). Disarankan surplus +300 s/d +400 kcal/hari (default +350 kcal) untuk kenaikan BB sehat & massa otot.'
-    };
-    if (bmi < 25) {
-      var gain = Number(tarW) > Number(curW) + 0.5;
-      return {
-        label: 'Normal', cls: 'badge-lime', adj: gain ? 150 : 0, strategy: gain ? 'Lean Bulk +150' : 'Maintenance',
-        advice: 'BMI ' + bmi + ' (Normal / Ideal). Disarankan ' + (gain ? 'Lean Bulk ringan +150 kcal/hari' : 'Maintenance 0 kcal/hari') + ' sambil menjaga latihan konsisten.'
-      };
-    }
-    if (bmi < 30) return {
-      label: 'Overweight', cls: 'badge-amber', adj: -350, strategy: 'Defisit -350 kcal',
-      advice: 'BMI ' + bmi + ' (Kelebihan Berat Badan). Disarankan defisit ringan -300 s/d -500 kcal/hari dengan protein cukup.'
-    };
-    return {
-      label: 'Obese', cls: 'badge-rose', adj: -450, strategy: 'Defisit -450 kcal',
-      advice: 'BMI ' + bmi + ' (Obesitas). Disarankan defisit terukur -400 s/d -500 kcal/hari dipadukan latihan kekuatan dan jalan/lari ringan.'
-    };
-  }
-
-  function getTargets() {
-    var p = state.profile;
-    var w = Number(p.currentWeight) || 50.7;
-    var h = Number(p.height) || 170;
-    var a = Number(p.age) || 26;
-    var bmr = (10 * w) + (6.25 * h) - (5 * a) + (p.gender === 'Female' ? -161 : 5);
-    var tdee = bmr * (Number(p.activityFactor) || 1.55);
-    var bmi = Number((w / Math.pow(h / 100, 2)).toFixed(1));
-    var rec = getBmiRec(bmi, w, p.targetWeight);
-    var mode = p.targetMode === 'manual' ? 'manual' : 'auto';
-    var adj = mode === 'auto' ? rec.adj : (Number(p.calorieAdj) || 0);
-    var cal = Math.max(1200, Math.round(tdee + adj));
-    var prot = Math.round(w * (Number(p.proteinRatio) || 1.8));
-    var fat = Math.round((cal * ((Number(p.fatRatio) || 27) / 100)) / 9);
-    var carbs = Math.max(0, Math.round((cal - (prot * 4 + fat * 9)) / 4));
-    return { bmr: Math.round(bmr), tdee: Math.round(tdee), cal: cal, prot: prot, fat: fat, carbs: carbs, bmi: bmi, rec: rec, mode: mode, adj: adj };
-  }
-
-  function parseDurSec(str) {
-    var s = String(str || '').trim();
-    if (!s) return 0;
-    if (s.indexOf(':') >= 0) {
-      var pts = s.split(':').map(Number);
-      if (pts.length === 2) return (pts[0] || 0) * 60 + (pts[1] || 0);
-      if (pts.length === 3) return (pts[0] || 0) * 3600 + (pts[1] || 0) * 60 + (pts[2] || 0);
-    }
-    return (parseFloat(s) || 0) * 60;
-  }
-  function fmtPace(minKm) {
-    if (!minKm || !isFinite(minKm)) return '-';
-    var m = Math.floor(minKm);
-    var s = Math.round((minKm - m) * 60);
-    return m + ':' + String(s).padStart(2, '0') + '/km';
-  }
-  function fmtDur(sec) {
-    var m = Math.floor(sec / 60);
-    var s = Math.round(sec % 60);
-    return m + ':' + String(s).padStart(2, '0');
-  }
-  function dayFoodTotals(k) {
-    var list = state.foodLogs[k] || [];
-    return list.reduce(function(a, x) {
-      return { cal: a.cal + (Number(x.cal) || 0), p: a.p + (Number(x.p) || 0), c: a.c + (Number(x.c) || 0), f: a.f + (Number(x.f) || 0) };
-    }, { cal: 0, p: 0, c: 0, f: 0 });
-  }
-
-  // Pure Inline SVG Charts (zero CDN dependency!)
-  function renderLineChartSVG(containerId, points, color, unit) {
-    var el = $(containerId);
-    if (!el) return;
-    if (!points || points.length === 0) {
-      el.innerHTML = '<div class="card-sub muted" style="text-align:center;padding:24px">Belum ada data untuk ditampilkan.</div>';
-      return;
-    }
-    var W = 340, H = 160, padL = 36, padR = 14, padT = 16, padB = 26;
-    var vals = points.map(function(d) { return d.val; });
-    var minV = Math.min.apply(null, vals);
-    var maxV = Math.max.apply(null, vals);
-    if (minV === maxV) { minV -= 1; maxV += 1; }
-    var spanV = maxV - minV;
-    var coords = points.map(function(d, i) {
-      var x = points.length === 1 ? (W + padL - padR) / 2 : padL + (i / (points.length - 1)) * (W - padL - padR);
-      var y = padT + (1 - (d.val - minV) / spanV) * (H - padT - padB);
-      return { x: x, y: y, label: d.label, val: d.val };
-    });
-    var path = coords.map(function(c, i) { return (i === 0 ? 'M' : 'L') + c.x.toFixed(1) + ' ' + c.y.toFixed(1); }).join(' ');
-    var area = coords.length > 1 ? path + ' L' + coords[coords.length - 1].x.toFixed(1) + ' ' + (H - padB) + ' L' + coords[0].x.toFixed(1) + ' ' + (H - padB) + ' Z' : '';
-    var svg = '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '">';
-    svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + padT + '" stroke="#26303C" stroke-dasharray="3,3"/>';
-    svg += '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="#26303C"/>';
-    svg += '<text x="4" y="' + (padT + 4) + '" fill="#64748B" font-size="9">' + maxV.toFixed(1) + '</text>';
-    svg += '<text x="4" y="' + (H - padB) + '" fill="#64748B" font-size="9">' + minV.toFixed(1) + '</text>';
-    if (area) svg += '<path d="' + area + '" fill="' + color + '" fill-opacity="0.12"/>';
-    if (coords.length > 1) svg += '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
-    coords.forEach(function(c) {
-      svg += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="3.5" fill="' + color + '"/>';
-      svg += '<text x="' + c.x.toFixed(1) + '" y="' + (H - 8) + '" fill="#94A3B8" font-size="9" text-anchor="middle">' + c.label + '</text>';
-    });
-    svg += '</svg>';
-    el.innerHTML = svg;
-  }
-
-  function renderBarChartSVG(containerId, points, color) {
-    var el = $(containerId);
-    if (!el) return;
-    if (!points || points.length === 0) {
-      el.innerHTML = '<div class="card-sub muted" style="text-align:center;padding:24px">Belum ada data lari.</div>';
-      return;
-    }
-    var W = 340, H = 160, padL = 32, padR = 12, padT = 16, padB = 26;
-    var maxV = Math.max.apply(null, points.map(function(d) { return d.val; }).concat([1]));
-    var bw = Math.min(34, ((W - padL - padR) / points.length) * 0.65);
-    var step = (W - padL - padR) / points.length;
-    var svg = '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '">';
-    svg += '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="#26303C"/>';
-    svg += '<text x="4" y="' + (padT + 4) + '" fill="#64748B" font-size="9">' + maxV.toFixed(1) + '</text>';
-    points.forEach(function(d, i) {
-      var bh = (d.val / maxV) * (H - padT - padB);
-      var x = padL + i * step + (step - bw) / 2;
-      var y = H - padB - bh;
-      svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(2, bh).toFixed(1) + '" rx="4" fill="' + color + '"/>';
-      svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" fill="#94A3B8" font-size="9" text-anchor="middle">' + d.label + '</text>';
-    });
-    svg += '</svg>';
-    el.innerHTML = svg;
-  }
-
-  // Switch Tab
-  function switchTab(tab) {
-    activeTab = tab;
-    document.querySelectorAll('.tab-panel').forEach(function(el) { el.classList.remove('active'); });
-    var target = $('tab-' + tab);
-    if (target) target.classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(function(b) {
-      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
-    });
-    renderAll();
-    try { window.scrollTo(0, 0); } catch (e) {}
-  }
-
-  // Render Functions
-  function renderDashboard() {
-    var p = state.profile;
-    var t = getTargets();
-    var tk = todayKey();
-    var gained = Number((p.currentWeight - p.initialWeight).toFixed(1));
-    var remW = Math.max(0, Number((p.targetWeight - p.currentWeight).toFixed(1)));
-    var span = Math.max(0.1, p.targetWeight - p.initialWeight);
-    var pctW = Math.max(0, Math.min(100, Math.round(((p.currentWeight - p.initialWeight) / span) * 100)));
-
-    $('dash-cur-w').textContent = Number(p.currentWeight).toFixed(1);
-    $('dash-tar-w').textContent = Number(p.targetWeight).toFixed(1);
-    $('dash-w-init').textContent = Number(p.initialWeight).toFixed(1) + ' kg';
-    $('dash-w-gained').textContent = (gained >= 0 ? '+' : '') + gained.toFixed(1) + ' kg';
-    $('dash-w-rem').textContent = remW.toFixed(1) + ' kg';
-    $('dash-w-pct').textContent = pctW + '%';
-    $('dash-w-bar').style.width = pctW + '%';
-    $('dash-bmi-badge').textContent = 'BMI ' + t.bmi + ' • ' + t.rec.label;
-    $('dash-bmi-badge').className = 'badge tabular ' + t.rec.cls;
-    $('dash-bmi-rec-lbl').textContent = (t.mode === 'auto' ? 'Auto BMI: ' : 'Manual: ') + (t.adj >= 0 ? '+' : '') + t.adj + ' kcal';
-
-    var ft = dayFoodTotals(tk);
-    var calIn = Math.round(ft.cal);
-    var calRem = t.cal - calIn;
-    $('dash-cal-in').textContent = calIn;
-    $('dash-cal-tar').textContent = t.cal;
-    $('dash-cal-rem').textContent = Math.abs(calRem);
-    $('dash-cal-rem-lbl').textContent = calRem >= 0 ? 'sisa kkal' : 'lebih kkal';
-    $('dash-cal-ring').style.strokeDashoffset = (314.16 * (1 - Math.min(1, calIn / Math.max(1, t.cal)))).toFixed(2);
-    $('dash-p-txt').textContent = Math.round(ft.p) + '/' + t.prot + 'g';
-    $('dash-p-bar').style.width = Math.min(100, (ft.p / Math.max(1, t.prot)) * 100) + '%';
-    $('dash-c-txt').textContent = Math.round(ft.c) + '/' + t.carbs + 'g';
-    $('dash-c-bar').style.width = Math.min(100, (ft.c / Math.max(1, t.carbs)) * 100) + '%';
-    $('dash-f-txt').textContent = Math.round(ft.f) + '/' + t.fat + 'g';
-    $('dash-f-bar').style.width = Math.min(100, (ft.f / Math.max(1, t.fat)) * 100) + '%';
-
-    var dn = dayNameFromKey(tk);
-    var sc = state.schedule[dn];
-    var wl = state.workoutLogs[tk] || { doneIds: [] };
-    var dCount = sc.exercises.filter(function(e) { return wl.doneIds.indexOf(e.id) >= 0; }).length;
-    $('dash-today-wo-pct').textContent = Math.round((dCount / Math.max(1, sc.exercises.length)) * 100) + '%';
-    $('dash-today-wo-title').textContent = dn + ': ' + sc.title;
-
-    var wkTot = 0, wkDone = 0, wkSes = 0, wkRun = 0;
-    for (var i = 0; i < 7; i++) {
-      var k = offsetKey(-i);
-      var s = state.schedule[dayNameFromKey(k)];
-      var l = state.workoutLogs[k];
-      wkTot += s.exercises.length;
-      if (l && l.doneIds && l.doneIds.length) {
-        var c = s.exercises.filter(function(e) { return l.doneIds.indexOf(e.id) >= 0; }).length;
-        wkDone += c;
-        if (c > 0) wkSes++;
-      }
-    }
-    state.runningLogs.forEach(function(r) { if (r.date >= offsetKey(-6)) wkRun += Number(r.distance) || 0; });
-    $('dash-wk-wo-pct').textContent = (wkTot ? Math.round((wkDone / wkTot) * 100) : 0) + '%';
-    $('dash-wk-wo-sub').textContent = wkSes + ' sesi selesai';
-    $('dash-wk-run').textContent = wkRun.toFixed(1);
-
-    var hl = state.habitLogs[tk] || {};
-    var hDone = HABITS.filter(function(h) { return hl[h.id]; }).length;
-    $('dash-hab-pct').textContent = Math.round((hDone / HABITS.length) * 100) + '%';
-    $('dash-hab-sub').textContent = hDone + ' / ' + HABITS.length + ' selesai';
-
-    $('dash-habits').innerHTML = HABITS.map(function(h) {
-      var done = !!hl[h.id];
-      return '<div class="check-row ' + (done ? 'done' : '') + '" data-hab="' + h.id + '">' +
-        '<div class="check-box">' + (done ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>' : '') + '</div>' +
-        '<span class="check-text">' + h.label + '</span></div>';
-    }).join('');
-    document.querySelectorAll('#dash-habits .check-row').forEach(function(row) {
-      row.addEventListener('click', function() {
-        var id = row.getAttribute('data-hab');
-        if (!state.habitLogs[tk]) state.habitLogs[tk] = {};
-        state.habitLogs[tk][id] = !state.habitLogs[tk][id];
-        saveState(); renderAll();
-      });
-    });
-
-    var sw = state.weights.slice().sort(function(a, b) { return a.date.localeCompare(b.date); }).slice(-10);
-    renderLineChartSVG('dash-weight-chart', sw.map(function(x) { return { label: x.date.slice(5), val: Number(x.weight) }; }), '#A3E635', 'kg');
-  }
-
-  function renderWorkout() {
-    $('wo-date').value = woDate;
-    $('wo-day-pills').innerHTML = DAY_NAMES.map(function(d) {
-      return '<button type="button" class="pill ' + (d === activeWoDay ? 'active' : '') + '" data-wd="' + d + '">' + d.slice(0, 3) + '</button>';
-    }).join('');
-    document.querySelectorAll('#wo-day-pills .pill').forEach(function(b) {
-      b.addEventListener('click', function() { activeWoDay = b.getAttribute('data-wd'); renderWorkout(); });
-    });
-
-    var sc = state.schedule[activeWoDay];
-    var lg = state.workoutLogs[woDate] || { doneIds: [], notes: '' };
-    var doneCnt = sc.exercises.filter(function(e) { return lg.doneIds.indexOf(e.id) >= 0; }).length;
-    var pct = Math.round((doneCnt / Math.max(1, sc.exercises.length)) * 100);
-    $('wo-day-title').textContent = activeWoDay.toUpperCase() + ' – ' + sc.title;
-    $('wo-day-sub').textContent = pct + '% selesai (' + doneCnt + '/' + sc.exercises.length + ')';
-    $('wo-bar').style.width = pct + '%';
-    $('wo-notes').value = lg.notes || '';
-    $('btn-wo-run').style.display = sc.type === 'running' ? 'inline-flex' : 'none';
-
-    $('wo-list').innerHTML = sc.exercises.map(function(ex) {
-      var done = lg.doneIds.indexOf(ex.id) >= 0;
-      return '<div class="card-sub" style="margin-bottom:8px;border-color:' + (done ? 'rgba(163,230,53,0.4)' : 'var(--border)') + '">' +
-        '<div class="row-between" style="margin-bottom:8px">' +
-          '<div class="check-row ' + (done ? 'done' : '') + '" data-woid="' + ex.id + '" style="margin:0;padding:0;border:none;background:transparent;flex:1">' +
-            '<div class="check-box">' + (done ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>' : '') + '</div>' +
-            '<div style="min-width:0"><div class="check-text">' + ex.name + '</div><div class="dim">' + ex.muscle + '</div></div>' +
-          '</div>' +
-          '<div style="display:flex;gap:4px">' +
-            '<button type="button" class="btn btn-sm btn-lime-soft" data-prid="' + ex.id + '" style="min-height:30px;padding:0 8px;font-size:11px">+PR</button>' +
-            '<button type="button" class="btn btn-sm btn-danger" data-delid="' + ex.id + '" style="min-height:30px;padding:0 8px">×</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="grid-3 tabular">' +
-          '<div><label class="dim">Sets</label><input type="number" class="input wo-inp" data-id="' + ex.id + '" data-f="sets" value="' + ex.sets + '" style="min-height:34px;font-size:12px"></div>' +
-          '<div><label class="dim">Reps</label><input type="text" class="input wo-inp" data-id="' + ex.id + '" data-f="reps" value="' + ex.reps + '" style="min-height:34px;font-size:12px"></div>' +
-          '<div><label class="dim">kg</label><input type="number" step="0.5" class="input wo-inp" data-id="' + ex.id + '" data-f="weight" value="' + ex.weight + '" style="min-height:34px;font-size:12px"></div>' +
-        '</div></div>';
-    }).join('');
-
-    document.querySelectorAll('#wo-list [data-woid]').forEach(function(r) {
-      r.addEventListener('click', function() {
-        var id = r.getAttribute('data-woid');
-        if (!state.workoutLogs[woDate]) state.workoutLogs[woDate] = { doneIds: [], notes: '' };
-        var arr = state.workoutLogs[woDate].doneIds;
-        var idx = arr.indexOf(id);
-        if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
-        saveState(); renderAll();
-      });
-    });
-    document.querySelectorAll('#wo-list .wo-inp').forEach(function(inp) {
-      inp.addEventListener('change', function() {
-        var ex = sc.exercises.find(function(x) { return x.id === inp.getAttribute('data-id'); });
-        if (!ex) return;
-        var f = inp.getAttribute('data-f');
-        ex[f] = f === 'reps' ? inp.value : (Number(inp.value) || 0);
-        saveState();
-      });
-    });
-    document.querySelectorAll('#wo-list [data-delid]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        var id = b.getAttribute('data-delid');
-        sc.exercises = sc.exercises.filter(function(x) { return x.id !== id; });
-        saveState(); renderAll(); toast('Latihan dihapus');
-      });
-    });
-    document.querySelectorAll('#wo-list [data-prid]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        var id = b.getAttribute('data-prid');
-        var ex = sc.exercises.find(function(x) { return x.id === id; });
-        if (!ex) return;
-        state.gymLogs.push({ id: 'g-' + Date.now(), date: woDate, exercise: ex.name, muscle: ex.muscle, sets: Number(ex.sets) || 1, reps: parseInt(ex.reps, 10) || 10, weight: Number(ex.weight) || 0 });
-        saveState(); toast(ex.name + ' dicatat ke Gym PR!');
-      });
-    });
-  }
-
-  function renderRunning() {
-    var runs = state.runningLogs.slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
-    var totKm = runs.reduce(function(a, r) { return a + r.distance; }, 0);
-    var totSec = runs.reduce(function(a, r) { return a + r.durationSec; }, 0);
-    var avgP = totKm > 0 ? (totSec / 60) / totKm : 0;
-    var longest = runs.reduce(function(m, r) { return Math.max(m, r.distance); }, 0);
-    var wkKm = runs.filter(function(r) { return r.date >= offsetKey(-6); }).reduce(function(a, r) { return a + r.distance; }, 0);
-
-    $('run-total').textContent = totKm.toFixed(1);
-    $('run-sessions').textContent = runs.length;
-    $('run-avg-pace').textContent = totKm > 0 ? fmtPace(avgP) : '-';
-    $('run-long').textContent = longest.toFixed(1);
-    $('run-week').textContent = wkKm.toFixed(1);
-
-    $('run-prs').innerHTML = [1, 3, 5, 10].map(function(km) {
-      var best = null;
-      runs.forEach(function(r) {
-        if (r.distance >= km && r.paceMinKm > 0) {
-          if (best === null || r.paceMinKm < best) best = r.paceMinKm;
-        }
-      });
-      return '<div class="card-sub" style="text-align:center;padding:8px"><div class="dim">' + km + ' KM</div><strong style="color:var(--lime);font-size:13px">' + (best ? fmtDur(best * km * 60) : '-') + '</strong></div>';
-    }).join('');
-
-    renderBarChartSVG('run-chart', runs.slice(0, 8).reverse().map(function(r) { return { label: r.date.slice(5), val: r.distance }; }), '#A3E635');
-
-    $('run-history').innerHTML = runs.length === 0 ? '<p class="muted" style="text-align:center;padding:12px">Belum ada catatan lari.</p>' : runs.map(function(r) {
-      return '<div class="list-item"><div class="item-main"><p class="item-title tabular">' + r.type + ' • ' + r.distance.toFixed(2) + ' km</p><p class="item-sub tabular">' + r.date + ' • ' + fmtDur(r.durationSec) + ' • Pace <strong style="color:var(--lime)">' + fmtPace(r.paceMinKm) + '</strong></p></div>' +
-        '<button type="button" class="btn btn-sm btn-danger" data-rdel="' + r.id + '" style="min-height:32px;padding:0 10px">×</button></div>';
-    }).join('');
-    document.querySelectorAll('#run-history [data-rdel]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        var id = b.getAttribute('data-rdel');
-        state.runningLogs = state.runningLogs.filter(function(x) { return x.id !== id; });
-        saveState(); renderAll(); toast('Lari dihapus');
-      });
-    });
-  }
-
-  function renderFoodDB(q) {
-    var low = String(q || '').trim().toLowerCase();
-    var hits = FOOD_DB.filter(function(f) { return !low || f.name.toLowerCase().indexOf(low) >= 0; });
-    $('nut-db-list').innerHTML = hits.map(function(f) {
-      var idx = FOOD_DB.indexOf(f);
-      return '<div class="list-item"><div class="item-main"><p class="item-title">' + f.name + ' <span class="dim">(' + f.portion + ')</span></p><p class="item-sub tabular">' + f.cal + ' kcal • P ' + f.p + 'g • C ' + f.c + 'g • F ' + f.f + 'g</p></div>' +
-        '<button type="button" class="btn btn-sm btn-lime-soft" data-fidx="' + idx + '" style="min-height:32px">+ Add</button></div>';
-    }).join('');
-    document.querySelectorAll('#nut-db-list [data-fidx]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        var f = FOOD_DB[Number(b.getAttribute('data-fidx'))];
-        if (!state.foodLogs[nutDate]) state.foodLogs[nutDate] = [];
-        state.foodLogs[nutDate].push({ id: 'fd-' + Date.now(), name: f.name, portion: f.portion, cal: f.cal, p: f.p, c: f.c, f: f.f, meal: $('nut-nl-meal').value || 'Lunch' });
-        saveState(); renderAll(); toast(f.name + ' ditambahkan');
-      });
-    });
-  }
-
-  function renderNutrition() {
-    $('nut-date').value = nutDate;
-    var t = getTargets();
-    var ft = dayFoodTotals(nutDate);
-    var rem = t.cal - Math.round(ft.cal);
-    $('nut-in').textContent = Math.round(ft.cal);
-    $('nut-tar').textContent = t.cal;
-    $('nut-rem').textContent = rem >= 0 ? 'Sisa ' + rem + ' kcal' : 'Lebih ' + Math.abs(rem) + ' kcal';
-    $('nut-bar').style.width = Math.min(100, (ft.cal / Math.max(1, t.cal)) * 100) + '%';
-    $('nut-bmi-info').textContent = 'BMI ' + t.bmi + ' • ' + t.rec.label + ' → ' + (t.mode === 'auto' ? 'Auto ' : 'Manual ') + (t.adj >= 0 ? '+' : '') + t.adj + ' kcal';
-    $('nut-p-txt').textContent = Math.round(ft.p) + '/' + t.prot + 'g';
-    $('nut-p-bar').style.width = Math.min(100, (ft.p / Math.max(1, t.prot)) * 100) + '%';
-    $('nut-c-txt').textContent = Math.round(ft.c) + '/' + t.carbs + 'g';
-    $('nut-c-bar').style.width = Math.min(100, (ft.c / Math.max(1, t.carbs)) * 100) + '%';
-    $('nut-f-txt').textContent = Math.round(ft.f) + '/' + t.fat + 'g';
-    $('nut-f-bar').style.width = Math.min(100, (ft.f / Math.max(1, t.fat)) * 100) + '%';
-
-    renderFoodDB($('nut-db-search').value);
-
-    var list = state.foodLogs[nutDate] || [];
-    $('nut-journal').innerHTML = MEAL_CATS.map(function(meal) {
-      var items = list.filter(function(x) { return x.meal === meal; });
-      var sum = Math.round(items.reduce(function(a, b) { return a + (Number(b.cal) || 0); }, 0));
-      var body = items.length === 0 ? '<p class="dim" style="margin:0">Belum ada catatan.</p>' : items.map(function(x) {
-        return '<div class="list-item" style="margin-bottom:6px"><div class="item-main"><p class="item-title">' + x.name + ' <span class="dim">(' + (x.portion || '1 porsi') + ')</span></p><p class="item-sub tabular">' + Math.round(x.cal) + ' kcal • P ' + x.p + 'g • C ' + x.c + 'g • F ' + x.f + 'g</p></div>' +
-          '<button type="button" class="btn btn-sm btn-danger" data-fooddel="' + x.id + '" style="min-height:30px;padding:0 9px">×</button></div>';
-      }).join('');
-      return '<div class="card"><div class="row-between" style="margin-bottom:8px"><h3 class="card-title" style="margin:0">' + meal + '</h3><strong style="font-size:12px;color:var(--lime)" class="tabular">' + sum + ' kcal</strong></div>' + body + '</div>';
-    }).join('');
-    document.querySelectorAll('#nut-journal [data-fooddel]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        var id = b.getAttribute('data-fooddel');
-        state.foodLogs[nutDate] = (state.foodLogs[nutDate] || []).filter(function(x) { return x.id !== id; });
-        saveState(); renderAll(); toast('Makanan dihapus');
-      });
-    });
-  }
-
-  function renderProgress() {
-    function buildRep(days) {
-      var gymS = 0, runKm = 0, calSum = 0, calD = 0, pHit = 0;
-      var t = getTargets();
-      var start = offsetKey(-(days - 1));
-      for (var i = 0; i < days; i++) {
-        var k = offsetKey(-i);
-        var sc = state.schedule[dayNameFromKey(k)];
-        var lg = state.workoutLogs[k];
-        if (lg && lg.doneIds && lg.doneIds.length && sc.type === 'gym') gymS++;
-        var ft = dayFoodTotals(k);
-        if (ft.cal > 0) { calSum += ft.cal; calD++; if (ft.p >= t.prot * 0.9) pHit++; }
-      }
-      state.runningLogs.forEach(function(r) { if (r.date >= start) runKm += r.distance; });
-      return '<div class="row-between" style="margin-bottom:6px"><span class="muted">Sesi Gym</span><strong>' + gymS + 'x</strong></div>' +
-        '<div class="row-between" style="margin-bottom:6px"><span class="muted">Total Lari</span><strong style="color:var(--lime)">' + runKm.toFixed(1) + ' km</strong></div>' +
-        '<div class="row-between" style="margin-bottom:6px"><span class="muted">Rata-rata Kalori</span><strong>' + (calD ? Math.round(calSum / calD) : 0) + ' kcal</strong></div>' +
-        '<div class="row-between"><span class="muted">Protein Tercapai</span><strong style="color:var(--sky)">' + pHit + ' hari</strong></div>';
-    }
-    $('rep-weekly').innerHTML = buildRep(7);
-    $('rep-monthly').innerHTML = buildRep(30);
-
-    // Gym PRs & Chart
-    var prs = {};
-    state.gymLogs.forEach(function(g) {
-      if (!prs[g.exercise] || g.weight > prs[g.exercise].weight) prs[g.exercise] = g;
-    });
-    var exNames = Object.keys(prs);
-    var sel = $('gl-filter');
-    var prev = sel.value;
-    sel.innerHTML = exNames.length ? exNames.map(function(n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') : '<option value="">Belum ada</option>';
-    if (exNames.indexOf(prev) >= 0) sel.value = prev;
-    var activeEx = sel.value;
-    var pts = state.gymLogs.filter(function(g) { return g.exercise === activeEx; }).sort(function(a, b) { return a.date.localeCompare(b.date); }).map(function(g) { return { label: g.date.slice(5), val: Number(g.weight) }; });
-    renderLineChartSVG('gym-chart', pts, '#38BDF8', 'kg');
-    $('gym-prs').innerHTML = exNames.length === 0 ? '<p class="muted">Belum ada catatan PR gym.</p>' : exNames.map(function(n) {
-      var pr = prs[n];
-      return '<div class="list-item"><div class="item-main"><p class="item-title">' + pr.exercise + '</p><p class="item-sub">' + pr.muscle + ' • ' + pr.date + '</p></div><strong style="color:var(--lime)" class="tabular">' + pr.weight + ' kg</strong></div>';
-    }).join('');
-
-    // Habits full
-    $('hab-date').value = habDate;
-    var hl = state.habitLogs[habDate] || {};
-    var hDone = HABITS.filter(function(h) { return hl[h.id]; }).length;
-    var wkDone = 0;
-    for (var i = 0; i < 7; i++) {
-      var l = state.habitLogs[offsetKey(-i)] || {};
-      wkDone += HABITS.filter(function(h) { return l[h.id]; }).length;
-    }
-    $('hab-daily-pct').textContent = Math.round((hDone / HABITS.length) * 100) + '%';
-    $('hab-week-pct').textContent = Math.round((wkDone / (HABITS.length * 7)) * 100) + '%';
-    $('hab-full-list').innerHTML = HABITS.map(function(h) {
-      var d = !!hl[h.id];
-      return '<div class="check-row ' + (d ? 'done' : '') + '" data-hfull="' + h.id + '"><div class="check-box">' + (d ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>' : '') + '</div><span class="check-text">' + h.label + '</span></div>';
-    }).join('');
-    document.querySelectorAll('#hab-full-list [data-hfull]').forEach(function(r) {
-      r.addEventListener('click', function() {
-        var id = r.getAttribute('data-hfull');
-        if (!state.habitLogs[habDate]) state.habitLogs[habDate] = {};
-        state.habitLogs[habDate][id] = !state.habitLogs[habDate][id];
-        saveState(); renderAll();
-      });
-    });
-
-    // Recovery
-    var recs = state.recoveryLogs.slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
-    if (recs.length) {
-      var avgS = (recs.reduce(function(a, r) { return a + r.sleepHrs; }, 0) / recs.length).toFixed(1);
-      var avgE = (recs.reduce(function(a, r) { return a + r.energy; }, 0) / recs.length).toFixed(1);
-      $('rc-summary').innerHTML = 'Rata-rata tidur <strong>' + avgS + ' jam</strong> dengan energi <strong>' + avgE + '/5</strong> dari ' + recs.length + ' catatan. ' + (avgS >= 7 ? 'Bagus untuk pemulihan otot!' : 'Usahakan tidur ≥7 jam agar pemulihan maksimal.');
-    }
-    $('rc-history').innerHTML = recs.map(function(r) {
-      return '<div class="list-item"><div class="item-main"><p class="item-title tabular">' + r.date + (r.restDay ? ' • Rest Day' : '') + '</p><p class="item-sub tabular">Tidur ' + r.sleepHrs + 'j • Q:' + r.quality + '/5 • E:' + r.energy + '/5 • S:' + r.soreness + '/5</p></div>' +
-        '<button type="button" class="btn btn-sm btn-danger" data-rcdel="' + r.id + '" style="min-height:30px;padding:0 9px">×</button></div>';
-    }).join('');
-    document.querySelectorAll('#rc-history [data-rcdel]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        var id = b.getAttribute('data-rcdel');
-        state.recoveryLogs = state.recoveryLogs.filter(function(x) { return x.id !== id; });
-        saveState(); renderProgress();
-      });
-    });
-  }
-
-  function renderProfile() {
-    var p = state.profile;
-    var t = getTargets();
-    $('pf-bmr').textContent = t.bmr + ' kcal';
-    $('pf-tdee').textContent = t.tdee + ' kcal';
-    $('pf-target').textContent = t.cal + ' kcal';
-    $('pf-bmi').textContent = t.bmi;
-    $('pf-bmi-badge').textContent = 'BMI ' + t.bmi + ' • ' + t.rec.label;
-    $('pf-bmi-badge').className = 'badge tabular ' + t.rec.cls;
-    $('pf-bmi-advice').textContent = t.rec.advice + ' Target aktifmu saat ini: ' + t.cal + ' kcal/hari.';
-    $('pf-rec-p').textContent = t.prot + ' g';
-    $('pf-rec-f').textContent = t.fat + ' g';
-    $('pf-rec-c').textContent = t.carbs + ' g';
-
-    $('p-gender').value = p.gender;
-    $('p-age').value = p.age;
-    $('p-height').value = p.height;
-    $('p-tar-w').value = p.targetWeight;
-    $('p-init-w').value = p.initialWeight;
-    $('p-act').value = p.activityFactor;
-    $('p-adj').value = t.adj;
-    $('p-adj').disabled = t.mode === 'auto';
-    $('p-prot-r').value = p.proteinRatio;
-    $('p-fat-r').value = p.fatRatio;
-    $('seg-auto').classList.toggle('active', t.mode === 'auto');
-    $('seg-manual').classList.toggle('active', t.mode === 'manual');
-    $('manual-presets').style.display = t.mode === 'manual' ? 'flex' : 'none';
-
-    var wl = state.weights.slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
-    $('w-list').innerHTML = wl.map(function(w) {
-      return '<div class="list-item"><div class="item-main"><p class="item-title tabular">' + Number(w.weight).toFixed(1) + ' kg</p><p class="item-sub tabular">' + w.date + '</p></div>' +
-        '<button type="button" class="btn btn-sm btn-danger" data-wdel="' + w.id + '" style="min-height:30px;padding:0 9px">×</button></div>';
-    }).join('');
-    document.querySelectorAll('#w-list [data-wdel]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        if (state.weights.length <= 1) return toast('Minimal 1 catatan BB');
-        var id = b.getAttribute('data-wdel');
-        state.weights = state.weights.filter(function(x) { return x.id !== id; });
-        var latest = state.weights.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0];
-        if (latest) state.profile.currentWeight = latest.weight;
-        saveState(); renderAll(); toast('Catatan BB dihapus');
-      });
-    });
-  }
-
-  function renderAll() {
-    try {
-      var d = new Date();
-      $('header-date').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-      renderDashboard();
-      renderWorkout();
-      renderRunning();
-      renderNutrition();
-      renderProgress();
-      renderProfile();
-    } catch (e) {
-      console.error('Render error:', e);
-    }
-  }
-
-  // Natural Language Indonesian Food Parser (Offline-ready)
-  function parseFoods(text) {
-    var low = String(text || '').toLowerCase();
-    var out = [];
-    FOOD_DB.forEach(function(item) {
-      var key = item.keys.find(function(k) { return low.indexOf(k) >= 0; });
-      if (!key) return;
-      if (item.name === 'Telur rebus' && (low.indexOf('ceplok') >= 0 || low.indexOf('dadar') >= 0)) return;
-      if (item.name === 'Nasi putih' && low.indexOf('nasi goreng') >= 0) return;
-      if (item.name === 'Dada ayam goreng' && low.indexOf('geprek') >= 0) return;
-      var mult = 1, pLbl = item.portion;
-      var esc = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      var m = low.match(new RegExp(esc + '[^0-9]{0,12}(\\d+(?:\\.\\d+)?)\\s*(gram|g|ml|butir|potong|buah|piring|scoop|lembar|sdm|bungkus)?')) ||
-              low.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*(gram|g|ml|butir|potong|buah|piring|scoop|lembar|sdm|bungkus)?\\s*(?:porsi|x)?\\s*' + esc));
-      if (m) {
-        var n = parseFloat(m[1]), u = m[2] || '';
-        if ((u === 'g' || u === 'gram' || u === 'ml') && item.grams > 0) { mult = n / item.grams; pLbl = n + ' ' + u; }
-        else if (n > 0 && n <= 20) { mult = n; pLbl = n + ' ' + (u || item.unit); }
-      }
-      out.push({ name: item.name, portion: pLbl, cal: Math.round(item.cal * mult), p: Number((item.p * mult).toFixed(1)), c: Number((item.c * mult).toFixed(1)), f: Number((item.f * mult).toFixed(1)) });
-    });
-    return out;
-  }
-
-  // Event Bindings
-  document.querySelectorAll('[data-tab]').forEach(function(b) {
-    b.addEventListener('click', function() { switchTab(b.getAttribute('data-tab')); });
-  });
-  document.querySelectorAll('[data-goto]').forEach(function(b) {
-    b.addEventListener('click', function() { switchTab(b.getAttribute('data-goto')); });
-  });
-
-  // Timer
-  var tSec = 90, tRun = false, tInt = null;
-  function updTimer() {
-    var txt = String(Math.floor(tSec / 60)).padStart(2, '0') + ':' + String(tSec % 60).padStart(2, '0');
-    $('timer-clock').textContent = txt;
-    $('header-timer-text').textContent = tRun ? txt : 'Rest';
-    $('btn-timer-play').textContent = tRun ? 'Jeda' : 'Mulai';
-  }
-  $('btn-timer-toggle').addEventListener('click', function() { $('timer-bar').classList.toggle('open'); });
-  document.querySelectorAll('[data-preset]').forEach(function(b) {
-    b.addEventListener('click', function() { clearInterval(tInt); tRun = false; tSec = Number(b.getAttribute('data-preset')); updTimer(); });
-  });
-  $('btn-timer-play').addEventListener('click', function() {
-    if (tRun) { clearInterval(tInt); tRun = false; updTimer(); return; }
-    if (tSec <= 0) tSec = 90;
-    tRun = true; updTimer();
-    tInt = setInterval(function() {
-      tSec--;
-      if (tSec <= 0) { clearInterval(tInt); tRun = false; tSec = 0; toast('Waktu istirahat selesai!'); }
-      updTimer();
-    }, 1000);
-  });
-  $('btn-timer-reset').addEventListener('click', function() { clearInterval(tInt); tRun = false; tSec = 90; updTimer(); });
-
-  // Workout
-  $('wo-date').addEventListener('change', function(e) { woDate = e.target.value || todayKey(); activeWoDay = dayNameFromKey(woDate); renderWorkout(); });
-  $('wo-notes').addEventListener('change', function(e) {
-    if (!state.workoutLogs[woDate]) state.workoutLogs[woDate] = { doneIds: [], notes: '' };
-    state.workoutLogs[woDate].notes = e.target.value;
-    saveState(); toast('Catatan disimpan');
-  });
-  $('btn-add-ex').addEventListener('click', function() {
-    var name = prompt('Nama latihan baru:');
-    if (!name || !name.trim()) return;
-    state.schedule[activeWoDay].exercises.push({ id: 'ex-' + Date.now(), name: name.trim(), muscle: activeWoDay === 'Tuesday' || activeWoDay === 'Thursday' ? 'Running' : 'Chest', sets: 3, reps: '10-12', weight: 0 });
-    saveState(); renderAll(); toast('Latihan ditambahkan');
-  });
-  $('btn-wo-run').addEventListener('click', function() { switchTab('running'); });
-
-  // Running
-  $('run-date').value = todayKey();
-  function updPace() {
-    var d = parseFloat($('run-dist').value) || 0, s = parseDurSec($('run-dur').value);
-    if (d > 0 && s > 0) {
-      $('run-live-pace').textContent = fmtPace((s / 60) / d);
-      $('run-live-speed').textContent = (d / (s / 3600)).toFixed(1) + ' km/h';
-    } else {
-      $('run-live-pace').textContent = '-';
-      $('run-live-speed').textContent = '-';
-    }
-  }
-  $('run-dist').addEventListener('input', updPace);
-  $('run-dur').addEventListener('input', updPace);
-  $('form-run').addEventListener('submit', function(e) {
-    e.preventDefault();
-    var dist = parseFloat($('run-dist').value) || 0;
-    var sec = parseDurSec($('run-dur').value);
-    if (dist <= 0 || sec <= 0) return toast('Isi jarak & durasi valid');
-    state.runningLogs.push({ id: 'r-' + Date.now(), date: $('run-date').value, type: $('run-type').value, distance: dist, durationSec: sec, paceMinKm: (sec / 60) / dist, speedKmh: dist / (sec / 3600), notes: $('run-notes').value.trim() });
-    e.target.reset(); $('run-date').value = todayKey(); updPace();
-    saveState(); renderAll(); toast('Lari berhasil disimpan');
-  });
-
-  // Nutrition
-  $('nut-date').addEventListener('change', function(e) { nutDate = e.target.value || todayKey(); renderNutrition(); });
-  $('nut-db-search').addEventListener('input', function(e) { renderFoodDB(e.target.value); });
-  $('btn-nut-parse').addEventListener('click', function() {
-    var txt = $('nut-nl-input').value.trim();
-    if (!txt) return toast('Tulis nama makanan dulu');
-    nlPreview = parseFoods(txt);
-    if (nlPreview.length === 0) return toast('Tidak dikenali di DB lokal, gunakan Input Manual');
-    $('nut-preview-items').innerHTML = nlPreview.map(function(it) {
-      return '<div class="row-between" style="font-size:12px;margin-bottom:4px"><span>• ' + it.name + ' <span class="dim">(' + it.portion + ')</span></span><strong class="tabular">' + it.cal + ' kcal</strong></div>';
-    }).join('');
-    var sum = nlPreview.reduce(function(a, b) { return a + b.cal; }, 0);
-    $('nut-preview-total').textContent = 'Total: ' + sum + ' kcal';
-    $('nut-preview').style.display = 'block';
-  });
-  $('btn-nut-cancel').addEventListener('click', function() { $('nut-preview').style.display = 'none'; nlPreview = []; });
-  $('btn-nut-save-nl').addEventListener('click', function() {
-    if (!state.foodLogs[nutDate]) state.foodLogs[nutDate] = [];
-    var meal = $('nut-nl-meal').value;
-    nlPreview.forEach(function(it, i) { state.foodLogs[nutDate].push({ id: 'fn-' + Date.now() + '-' + i, name: it.name, portion: it.portion, cal: it.cal, p: it.p, c: it.c, f: it.f, meal: meal }); });
-    $('nut-preview').style.display = 'none'; $('nut-nl-input').value = ''; nlPreview = [];
-    saveState(); renderAll(); toast('Makanan ditambahkan');
-  });
-  $('form-food').addEventListener('submit', function(e) {
-    e.preventDefault();
-    if (!state.foodLogs[nutDate]) state.foodLogs[nutDate] = [];
-    state.foodLogs[nutDate].push({ id: 'fm-' + Date.now(), name: $('mf-name').value.trim(), portion: $('mf-portion').value.trim() || '1 porsi', cal: Number($('mf-cal').value) || 0, p: Number($('mf-p').value) || 0, c: Number($('mf-c').value) || 0, f: Number($('mf-f').value) || 0, meal: $('mf-meal').value });
-    e.target.reset(); saveState(); renderAll(); toast('Makanan disimpan');
-  });
-
-  // Progress sub-tabs & forms
-  document.querySelectorAll('[data-sub]').forEach(function(b) {
-    b.addEventListener('click', function() {
-      var sub = b.getAttribute('data-sub');
-      document.querySelectorAll('.sub-panel').forEach(function(p) { p.style.display = 'none'; });
-      $('sub-' + sub).style.display = 'block';
-      document.querySelectorAll('[data-sub]').forEach(function(x) { x.classList.toggle('active', x === b); });
-      renderProgress();
-    });
-  });
-  $('gl-date').value = todayKey();
-  $('form-gym').addEventListener('submit', function(e) {
-    e.preventDefault();
-    state.gymLogs.push({ id: 'gl-' + Date.now(), date: $('gl-date').value, exercise: $('gl-ex').value.trim(), muscle: $('gl-muscle').value, sets: Number($('gl-sets').value) || 1, reps: Number($('gl-reps').value) || 1, weight: Number($('gl-w').value) || 0 });
-    e.target.reset(); $('gl-date').value = todayKey();
-    saveState(); renderProgress(); toast('Gym log disimpan');
-  });
-  $('gl-filter').addEventListener('change', renderProgress);
-  $('hab-date').addEventListener('change', function(e) { habDate = e.target.value || todayKey(); renderProgress(); });
-  $('rc-date').value = todayKey();
-  $('form-rec').addEventListener('submit', function(e) {
-    e.preventDefault();
-    var d = $('rc-date').value;
-    state.recoveryLogs = state.recoveryLogs.filter(function(x) { return x.date !== d; });
-    state.recoveryLogs.push({ id: 'rc-' + Date.now(), date: d, sleepHrs: parseFloat($('rc-hrs').value) || 0, quality: parseInt($('rc-qual').value, 10) || 3, energy: parseInt($('rc-energy').value, 10) || 3, soreness: parseInt($('rc-sore').value, 10) || 2, restDay: $('rc-rest').checked });
-    saveState(); renderProgress(); toast('Recovery disimpan');
-  });
-
-  // Profile & Weight
-  $('seg-auto').addEventListener('click', function() { state.profile.targetMode = 'auto'; saveState(); renderAll(); toast('Mode Auto BMI aktif'); });
-  $('seg-manual').addEventListener('click', function() { state.profile.targetMode = 'manual'; saveState(); renderAll(); toast('Mode Manual aktif'); });
-  document.querySelectorAll('.preset-adj').forEach(function(b) {
-    b.addEventListener('click', function() {
-      state.profile.targetMode = 'manual';
-      state.profile.calorieAdj = Number(b.getAttribute('data-adj'));
-      saveState(); renderAll();
-    });
-  });
-  $('form-profile').addEventListener('submit', function(e) {
-    e.preventDefault();
-    state.profile.gender = $('p-gender').value;
-    state.profile.age = Number($('p-age').value) || 26;
-    state.profile.height = Number($('p-height').value) || 170;
-    state.profile.targetWeight = Number($('p-tar-w').value) || 60;
-    state.profile.initialWeight = Number($('p-init-w').value) || 50.7;
-    state.profile.activityFactor = Number($('p-act').value) || 1.55;
-    if (state.profile.targetMode === 'manual') state.profile.calorieAdj = Number($('p-adj').value) || 0;
-    state.profile.proteinRatio = Number($('p-prot-r').value) || 1.8;
-    state.profile.fatRatio = Number($('p-fat-r').value) || 27;
-    saveState(); renderAll(); toast('Profil diperbarui');
-  });
-  $('w-date').value = todayKey();
-  $('form-weight').addEventListener('submit', function(e) {
-    e.preventDefault();
-    var d = $('w-date').value, v = parseFloat($('w-val').value);
-    if (!v) return;
-    var idx = state.weights.findIndex(function(x) { return x.date === d; });
-    if (idx >= 0) state.weights[idx].weight = v; else state.weights.push({ id: 'w-' + Date.now(), date: d, weight: v });
-    var latest = state.weights.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0];
-    state.profile.currentWeight = latest.weight;
-    $('w-val').value = '';
-    saveState(); renderAll(); toast('BB ' + v + ' kg tersimpan');
-  });
-
-  // Backup / Reset
-  $('btn-export-json').addEventListener('click', function() {
-    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'my-fit-journey-' + todayKey() + '.json';
-    a.click();
-    toast('JSON diexport');
-  });
-  $('input-import').addEventListener('change', function(e) {
-    var file = e.target.files[0]; if (!file) return;
-    var r = new FileReader();
-    r.onload = function() {
-      try {
-        var parsed = JSON.parse(r.result);
-        if (!parsed.profile || !parsed.schedule) throw new Error('bad');
-        state = parsed; saveState(); renderAll(); toast('Data diimport');
-      } catch (err) { toast('File JSON tidak valid'); }
-    };
-    r.readAsText(file);
-  });
-  $('btn-reset-all').addEventListener('click', function() {
-    if (!confirm('Reset semua data ke awal (50.7 kg -> 60 kg)?')) return;
-    state = defaultState(); saveState(); renderAll(); toast('Data direset');
-  });
-
-  // Local Context-Aware Fitness Assistant
-  $('btn-open-ai').addEventListener('click', function() { $('ai-overlay').classList.add('open'); });
-  $('btn-close-ai').addEventListener('click', function() { $('ai-overlay').classList.remove('open'); });
-  $('ai-overlay').addEventListener('click', function(e) { if (e.target === $('ai-overlay')) $('ai-overlay').classList.remove('open'); });
-
-  function answerLocal(q) {
-    var low = String(q || '').toLowerCase();
-    var t = getTargets();
-    var ft = dayFoodTotals(todayKey());
-    if (low.indexOf('protein') >= 0) {
-      var miss = Math.max(0, Math.round(t.prot - ft.p));
-      return 'Target proteinmu <strong>' + t.prot + ' g</strong>. Hari ini masuk <strong>' + Math.round(ft.p) + ' g</strong>, jadi masih kurang <strong>' + miss + ' g</strong> (misal: dada ayam 100g ≈ 29g atau 2 telur ≈ 12.6g).';
-    }
-    if (low.indexOf('kalori') >= 0 || low.indexOf('makan') >= 0) {
-      var rem = t.cal - Math.round(ft.cal);
-      return 'Hari ini kalori masuk <strong>' + Math.round(ft.cal) + ' / ' + t.cal + ' kcal</strong> (' + (rem >= 0 ? 'sisa ' + rem : 'lebih ' + Math.abs(rem)) + ' kcal). Mode aktif: ' + (t.mode === 'auto' ? 'Auto BMI' : 'Manual') + '.';
-    }
-    if (low.indexOf('bb') >= 0 || low.indexOf('bmi') >= 0 || low.indexOf('berat') >= 0) {
-      return 'BB saat ini <strong>' + state.profile.currentWeight + ' kg</strong> (target ' + state.profile.targetWeight + ' kg), BMI <strong>' + t.bmi + ' (' + t.rec.label + ')</strong>. ' + t.rec.advice;
-    }
-    if (low.indexOf('lari') >= 0) {
-      var km = state.runningLogs.reduce(function(a, r) { return a + r.distance; }, 0);
-      return 'Total lari tercatat: <strong>' + km.toFixed(1) + ' km</strong> dari <strong>' + state.runningLogs.length + ' sesi</strong>. Pertahankan jadwal Easy Run 3–5 km tiap Selasa & Kamis.';
-    }
-    if (low.indexOf('menu') >= 0 || low.indexOf('murah') >= 0) {
-      return 'Menu murah tinggi kalori untuk target <strong>' + t.cal + ' kcal</strong>: nasi putih 200g + 2 telur ceplok + tempe 2 potong + dada ayam 100g + pisang + susu full cream 250ml.';
-    }
-    return 'Ringkasan hari ini: BB ' + state.profile.currentWeight + ' kg (BMI ' + t.bmi + '), kalori ' + Math.round(ft.cal) + '/' + t.cal + ' kcal, protein ' + Math.round(ft.p) + '/' + t.prot + 'g.';
-  }
-
-  function pushChat(q) {
-    var box = $('ai-messages');
-    box.innerHTML += '<div class="chat-msg chat-user">' + q + '</div>';
-    box.innerHTML += '<div class="chat-msg chat-bot">' + answerLocal(q) + '</div>';
-    box.scrollTop = box.scrollHeight;
-  }
-  $('form-ai').addEventListener('submit', function(e) {
-    e.preventDefault();
-    var v = $('ai-input').value.trim();
-    if (!v) return;
-    $('ai-input').value = '';
-    pushChat(v);
-  });
-  document.querySelectorAll('.ai-q').forEach(function(b) {
-    b.addEventListener('click', function() { pushChat(b.textContent); });
-  });
-
-  // Boot!
-  renderAll();
-})();
-</script>
-</body>
-</html>
+              <div class="row-between" style="margin-bottom:2px"><span class="muted">Protein</span><strong style="color:var(--sky)" id="dash-p-txt">0/94g</strong></div>
+              <div class="bar-track sm" style=
