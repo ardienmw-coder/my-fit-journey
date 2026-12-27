@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Fit Journey — Advanced Fitness & Gemini AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              bg: '#09090b',
+              card: '#18181b',
+              cardHover: '#27272a',
+              lime: {
+                400: '#a3e635',
+                500: '#84cc16',
+                600: '#65a30d',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background: #09090b; color: #f4f4f5; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 84px; }
+    .glass-card { background: #18181b; border: 1px solid #27272a; border-radius: 16px; }
+    .lime-btn { background: #a3e635; color: #09090b; font-weight: 700; transition: all 0.15s; }
+    .lime-btn:hover { background: #bef264; }
+    .lime-btn:active { transform: scale(0.98); }
+    .tab-active { color: #a3e635; }
+    .badge-high { background: rgba(163,230,53,0.15); color: #a3e635; border: 1px solid rgba(163,230,53,0.3); }
+    .badge-med { background: rgba(250,204,21,0.15); color: #facc15; border: 1px solid rgba(250,204,21,0.3); }
+    .badge-low { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+    input, select, textarea { background: #09090b; border: 1px solid #3f3f46; color: #f4f4f5; border-radius: 10px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #a3e635; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-[#09090b]/90 backdrop-blur border-b border-zinc-800 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-lime-400 text-zinc-950 font-black flex items-center justify-center text-lg shadow-lg shadow-lime-400/20">M</div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-white">MY FIT JOURNEY <span class="text-lime-400 text-xs font-mono ml-1">v2</span></h1>
+          <p class="text-[11px] text-zinc-400" id="header-date">-</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="ai-status-pill" onclick="switchTab('settings')" class="cursor-pointer text-[10px] font-semibold px-2.5 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-400">
+          AI Not Configured
+        </span>
+        <button onclick="switchTab('settings')" class="p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-lime-400" title="Pengaturan & API">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-4 space-y-4">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-view space-y-4">
+
+      <!-- Reassessment Alert (Dynamic 7-day check) -->
+      <div id="reassessment-banner" class="hidden glass-card p-4 border-amber-500/40 bg-amber-500/5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-amber-400 uppercase tracking-wider">Evaluasi Kalori Adaptif (7 Hari)</p>
+            <p class="text-sm text-zinc-200 mt-1" id="reassessment-text"></p>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <button onclick="acceptReassessment()" class="lime-btn text-xs px-3 py-1.5 rounded-lg">Terima Rekomendasi</button>
+          <button onclick="dismissReassessment()" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">Pertahankan Target</button>
+        </div>
+      </div>
+
+      <!-- Energy Integration Card (No Double Counting) -->
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Ringkasan Energi Hari Ini</h2>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Model: <span id="dash-energy-model-label" class="text-lime-400 font-medium">Activity-Adjusted TDEE</span></p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="number" step="0.1" id="quick-weight-input" class="w-20 px-2 py-1 text-xs text-center font-bold" placeholder="kg" />
+            <button onclick="saveQuickWeight()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-lime-400">Update BB</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3">
+            <p class="text-[10px] text-zinc-400 uppercase">Target Kalori</p>
+            <p class="text-xl font-black text-white mt-0.5" id="dash-target-kcal">0</p>
+            <p class="text-[10px] text-zinc-500">kcal / hari</p>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3">
+            <p class="text-[10px] text-zinc-400 uppercase">Dikonsumsi</p>
+            <p class="text-xl font-black text-lime-400 mt-0.5" id="dash-consumed-kcal">0</p>
+            <p class="text-[10px] text-zinc-500">kcal masuk</p>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3">
+            <p class="text-[10px] text-zinc-400 uppercase">Sisa Kalori</p>
+            <p class="text-xl font-black text-white mt-0.5" id="dash-remaining-kcal">0</p>
+            <p class="text-[10px] text-zinc-500" id="dash-remaining-note">sesuai model</p>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3">
+            <p class="text-[10px] text-zinc-400 uppercase">Est. Olahraga</p>
+            <p class="text-xl font-black text-sky-400 mt-0.5" id="dash-exercise-kcal">0</p>
+            <p class="text-[10px] text-zinc-500">kcal terbakar*</p>
+          </div>
+        </div>
+
+        <!-- Macros Bar -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span class="text-zinc-400">Protein</span><span class="font-semibold text-white"><span id="dash-p">0</span>/<span id="dash-p-tgt">0</span>g</span></div>
+            <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden"><div id="bar-p" class="h-full bg-lime-400 rounded-full" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span class="text-zinc-400">Karbo</span><span class="font-semibold text-white"><span id="dash-c">0</span>/<span id="dash-c-tgt">0</span>g</span></div>
+            <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden"><div id="bar-c" class="h-full bg-sky-400 rounded-full" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1"><span class="text-zinc-400">Lemak</span><span class="font-semibold text-white"><span id="dash-f">0</span>/<span id="dash-f-tgt">0</span>g</span></div>
+            <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden"><div id="bar-f" class="h-full bg-amber-400 rounded-full" style="width:0%"></div></div>
+          </div>
+        </div>
+        <p class="text-[10px] text-zinc-500">*Estimasi kalori olahraga tidak otomatis ditambahkan ke sisa kalori jika menggunakan mode default <b>Activity-Adjusted TDEE</b> untuk mencegah double counting.</p>
+      </div>
+
+      <!-- Exercise Calories Summary Card -->
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Exercise Calorie Summary</h2>
+          <div class="flex gap-1 bg-zinc-900 p-0.5 rounded-lg border border-zinc-800">
+            <button onclick="setChartMode('daily')" id="chart-btn-daily" class="text-[10px] px-2 py-1 rounded bg-lime-400 text-zinc-950 font-bold">Daily</button>
+            <button onclick="setChartMode('weekly')" id="chart-btn-weekly" class="text-[10px] px-2 py-1 rounded text-zinc-400">Weekly</button>
+            <button onclick="setChartMode('monthly')" id="chart-btn-monthly" class="text-[10px] px-2 py-1 rounded text-zinc-400">Monthly</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Gym</p>
+            <p class="text-sm font-bold text-lime-400" id="dash-gym-kcal">0 kcal</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Running</p>
+            <p class="text-sm font-bold text-sky-400" id="dash-run-kcal">0 kcal</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Durasi</p>
+            <p class="text-sm font-bold text-white" id="dash-ex-dur">0 mnt</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">7 Hari</p>
+            <p class="text-sm font-bold text-amber-400" id="dash-week-kcal">0 kcal</p>
+          </div>
+        </div>
+        <div class="h-44 relative">
+          <canvas id="exerciseChart"></canvas>
+          <p id="chart-fallback-msg" class="hidden absolute inset-0 flex items-center justify-center text-xs text-zinc-500 text-center px-4">Grafik tidak tersedia saat offline (Chart.js gagal dimuat).</p>
+        </div>
+      </div>
+
+      <!-- Smart Goal Quick Card -->
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Smart Weight Goal</h2>
+          <button onclick="switchTab('goal')" class="text-[11px] font-semibold text-lime-400 hover:underline">Atur Wizard →</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Berat Saat Ini</p>
+            <p class="text-base font-bold text-white" id="dash-cur-w">-</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Target Berat</p>
+            <p class="text-base font-bold text-lime-400" id="dash-tgt-w">-</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Laju Mingguan</p>
+            <p class="text-base font-bold text-white" id="dash-rate-w">-</p>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2.5 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Est. Selesai</p>
+            <p class="text-xs font-bold text-zinc-200 mt-1" id="dash-end-date">-</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick AI Food Entry Card -->
+      <div class="glass-card p-4 space-y-2.5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">AI Nutrition Quick Input</h2>
+        <textarea id="dash-food-input" rows="2" class="w-full p-3 text-sm" placeholder="Contoh: Saya makan nasi goreng satu piring, kaki naga 3 pcs dan susu 250 ml..."></textarea>
+        <button onclick="quickAnalyzeFromDash()" class="lime-btn w-full py-2.5 rounded-xl text-sm">Analyze Food</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: EXERCISE & RUNNING TRACKER ==================== -->
+    <section id="tab-exercise" class="tab-view hidden space-y-4">
+      <div class="flex gap-2">
+        <button onclick="setExerciseSubtab('gym')" id="ex-sub-gym" class="flex-1 py-2 rounded-xl text-xs font-bold bg-lime-400 text-zinc-950">Gym / Bodyweight / Cardio</button>
+        <button onclick="setExerciseSubtab('running')" id="ex-sub-run" class="flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300">Running Tracker</button>
+      </div>
+
+      <!-- GYM / RESISTANCE / CARDIO FORM -->
+      <div id="ex-panel-gym" class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">Catat Latihan (MET Engine)</h2>
+          <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
+            <input type="checkbox" id="gym-quick-mode" onchange="toggleGymQuickMode()" class="accent-lime-400" />
+            Mode Cepat
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Kategori</label>
+            <select id="gym-category" onchange="populateExerciseDropdown()" class="w-full px-3 py-2 text-xs">
+              <option value="gym">Gym / Resistance Training</option>
+              <option value="cardio">Cardio</option>
+              <option value="bodyweight">Bodyweight</option>
+              <option value="custom">Custom Activity</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Nama Latihan</label>
+            <select id="gym-exercise-select" onchange="onExerciseSelected()" class="w-full px-3 py-2 text-xs"></select>
+            <input type="text" id="gym-custom-name" class="hidden w-full px-3 py-2 text-xs mt-1" placeholder="Nama aktivitas custom..." />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Tanggal</label>
+            <input type="date" id="gym-date" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Berat Badan (kg)</label>
+            <input type="number" step="0.1" id="gym-bw" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Durasi (menit)*</label>
+            <input type="number" min="1" id="gym-duration" value="8" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Beban Tambahan (kg)</label>
+            <input type="number" step="0.5" id="gym-load" value="20" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Rest antar Set (dtk)</label>
+            <input type="number" id="gym-rest" value="90" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">RPE (1–10)</label>
+            <input type="number" min="1" max="10" id="gym-rpe" value="7" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+        </div>
+
+        <!-- Per-Set Editor (Hidden in Quick Mode) -->
+        <div id="gym-sets-section" class="space-y-2 border-t border-zinc-800 pt-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-zinc-300">Detail per Set</p>
+            <button onclick="addGymSetRow()" class="text-[11px] text-lime-400 font-bold">+ Tambah Set</button>
+          </div>
+          <div id="gym-sets-container" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Live MET Estimate Preview -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] text-zinc-400 uppercase">Estimated Calories Burned</p>
+            <p class="text-lg font-black text-lime-400" id="gym-preview-kcal">0 kcal</p>
+            <p class="text-[10px] text-zinc-500" id="gym-preview-meta">MET: - | Range: -</p>
+          </div>
+          <button onclick="saveGymExercise()" class="lime-btn px-4 py-2 rounded-xl text-xs">Simpan Latihan</button>
+        </div>
+        <p class="text-[10px] text-zinc-500 leading-relaxed">Catatan ilmiah: Kalori latihan beban diestimasi menggunakan rumus <code>MET × 3.5 × BB(kg) / 200 × Durasi(mnt)</code> dengan klasifikasi intensitas berdasarkan RPE, rest time, dan volume. Ini adalah estimasi, bukan pengukuran kalorimetri langsung.</p>
+      </div>
+
+      <!-- RUNNING TRACKER FORM -->
+      <div id="ex-panel-running" class="hidden glass-card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">Running Tracker & Calorie Estimator</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Tipe Lari</label>
+            <select id="run-type" class="w-full px-3 py-2 text-xs" onchange="updateRunPreview()">
+              <option value="Outdoor Running">Outdoor Running</option>
+              <option value="Treadmill Running">Treadmill Running</option>
+              <option value="Easy Jogging">Easy Jogging</option>
+              <option value="Tempo / Interval">Tempo / Interval</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Tanggal</label>
+            <input type="date" id="run-date" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Jarak (km)</label>
+            <input type="number" step="0.1" id="run-dist" value="5" oninput="updateRunPreview()" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Durasi (menit)</label>
+            <input type="number" step="0.5" id="run-dur" value="30" oninput="updateRunPreview()" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Berat Badan (kg)</label>
+            <input type="number" step="0.1" id="run-bw" oninput="updateRunPreview()" class="w-full px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Pace Rata-rata</label>
+            <input type="text" id="run-pace" readonly class="w-full px-2.5 py-2 text-xs bg-zinc-900 text-lime-400 font-bold" />
+          </div>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] text-zinc-400 uppercase">Estimated Calories Burned</p>
+            <p class="text-lg font-black text-sky-400" id="run-preview-kcal">0 kcal</p>
+            <p class="text-[10px] text-zinc-500" id="run-preview-meta">MET: - | Range: -</p>
+          </div>
+          <button onclick="saveRunningLog()" class="lime-btn px-4 py-2 rounded-xl text-xs">Simpan Lari</button>
+        </div>
+      </div>
+
+      <!-- Today's Workout Summary -->
+      <div class="glass-card p-4 space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Ringkasan Workout Hari Ini</h3>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+          <div class="bg-zinc-900 rounded-lg p-2"><p class="text-[9px] text-zinc-500">Latihan</p><p class="text-sm font-bold" id="sum-ex-count">0</p></div>
+          <div class="bg-zinc-900 rounded-lg p-2"><p class="text-[9px] text-zinc-500">Sets</p><p class="text-sm font-bold" id="sum-sets">0</p></div>
+          <div class="bg-zinc-900 rounded-lg p-2"><p class="text-[9px] text-zinc-500">Reps</p><p class="text-sm font-bold" id="sum-reps">0</p></div>
+          <div class="bg-zinc-900 rounded-lg p-2"><p class="text-[9px] text-zinc-500">Volume</p><p class="text-sm font-bold text-lime-400" id="sum-vol">0 kg</p></div>
+          <div class="bg-zinc-900 rounded-lg p-2"><p class="text-[9px] text-zinc-500">Avg RPE</p><p class="text-sm font-bold" id="sum-rpe">-</p></div>
+          <div class="bg-zinc-900 rounded-lg p-2"><p class="text-[9px] text-zinc-500">Est. Total</p><p class="text-sm font-bold text-sky-400" id="sum-kcal">0</p></div>
+        </div>
+        <p class="text-[11px] text-zinc-400">Kelompok otot: <span id="sum-muscles" class="text-white font-medium">-</span></p>
+        <div id="exercise-history-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: REAL AI FOOD & NUTRITION ==================== -->
+    <section id="tab-nutrition" class="tab-view hidden space-y-4">
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">What did you eat today?</h2>
+            <p class="text-[11px] text-zinc-400">Hybrid: Gemini AI API + Database TKPI / Produk Indonesia</p>
+          </div>
+          <select id="meal-time" class="px-2.5 py-1.5 text-xs">
+            <option value="Sarapan">Sarapan</option>
+            <option value="Makan Siang">Makan Siang</option>
+            <option value="Makan Malam">Makan Malam</option>
+            <option value="Snack">Snack</option>
+          </select>
+        </div>
+
+        <textarea id="ai-food-input" rows="3" class="w-full p-3 text-sm" placeholder="Contoh: Saya makan nasi goreng satu piring, kaki naga 3 pcs, dan es teh manis satu gelas..."></textarea>
+
+        <div class="flex gap-2">
+          <button onclick="analyzeFood()" id="btn-analyze-food" class="lime-btn flex-1 py-2.5 rounded-xl text-sm">Analyze Food</button>
+          <button onclick="loadFavoriteMealModal()" class="px-3 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Favorit</button>
+        </div>
+
+        <div id="ai-analysis-notice" class="hidden text-[11px] rounded-xl p-2.5 border"></div>
+      </div>
+
+      <!-- Editable Confirmation Panel -->
+      <div id="food-confirm-panel" class="hidden glass-card p-4 space-y-3 border-lime-400/40">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-lime-400">Food Analysis — Periksa & Konfirmasi</h3>
+          <span id="analysis-source-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">-</span>
+        </div>
+
+        <div id="analysis-assumptions" class="hidden bg-zinc-900 rounded-xl p-2.5 text-[11px] text-zinc-300 space-y-1"></div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-[10px] uppercase text-zinc-400 border-b border-zinc-800">
+              <tr>
+                <th class="py-2 pr-2">Makanan</th>
+                <th class="py-2 px-1 w-16">Qty</th>
+                <th class="py-2 px-1 w-16">Kcal</th>
+                <th class="py-2 px-1 w-12">P</th>
+                <th class="py-2 px-1 w-12">C</th>
+                <th class="py-2 px-1 w-12">F</th>
+                <th class="py-2 pl-1 w-14">Conf.</th>
+                <th class="py-2 w-6"></th>
+              </tr>
+            </thead>
+            <tbody id="confirm-items-body" class="divide-y divide-zinc-800/70"></tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between bg-zinc-900 rounded-xl p-3 text-xs">
+          <span class="text-zinc-400 font-semibold">Total:</span>
+          <span class="font-bold text-white" id="confirm-totals">0 kcal | P: 0g | C: 0g | F: 0g</span>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="confirmAndSaveFood()" class="lime-btn flex-1 py-2.5 rounded-xl text-xs">Confirm & Save</button>
+          <button onclick="cancelFoodConfirm()" class="px-4 py-2.5 rounded-xl bg-zinc-800 text-xs text-zinc-300">Batal</button>
+        </div>
+      </div>
+
+      <!-- Today's Food Log -->
+      <div class="glass-card p-4 space-y-2.5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Makanan Tersimpan Hari Ini</h3>
+        <div id="food-history-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SMART WEIGHT GOAL WIZARD ==================== -->
+    <section id="tab-goal" class="tab-view hidden space-y-4">
+      <div class="glass-card p-4 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-white">Smart Weight Goal & Calorie Planner</h2>
+          <p class="text-[11px] text-zinc-400">Sistem menghitung surplus/defisit otomatis berdasarkan target dan waktu Anda — tanpa menebak +200/+300 manual.</p>
+        </div>
+
+        <!-- Step 1: Goal -->
+        <div class="space-y-1.5">
+          <p class="text-xs font-semibold text-lime-400">1. Apa tujuan fitness kamu?</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="selectGoalType('bulk')" data-goal="bulk" class="goal-opt py-2.5 px-3 rounded-xl border border-zinc-700 text-xs font-semibold text-left">Weight Gain / Bulking</button>
+            <button onclick="selectGoalType('cut')" data-goal="cut" class="goal-opt py-2.5 px-3 rounded-xl border border-zinc-700 text-xs font-semibold text-left">Weight Loss / Cutting</button>
+            <button onclick="selectGoalType('maintain')" data-goal="maintain" class="goal-opt py-2.5 px-3 rounded-xl border border-zinc-700 text-xs font-semibold text-left">Maintain Weight</button>
+            <button onclick="selectGoalType('recomp')" data-goal="recomp" class="goal-opt py-2.5 px-3 rounded-xl border border-zinc-700 text-xs font-semibold text-left">Body Recomposition</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Weights -->
+        <div class="space-y-1.5">
+          <p class="text-xs font-semibold text-lime-400">2. Berat badan saat ini & target</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-zinc-400 block mb-1">Current Weight (kg)</label>
+              <input type="number" step="0.1" id="goal-cur-w" oninput="calculateGoalPreview()" class="w-full px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-zinc-400 block mb-1">Target Weight (kg)</label>
+              <input type="number" step="0.1" id="goal-tgt-w" oninput="calculateGoalPreview()" class="w-full px-3 py-2 text-sm font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Duration -->
+        <div class="space-y-1.5">
+          <p class="text-xs font-semibold text-lime-400">3. Dalam berapa lama ingin mencapai target?</p>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button onclick="setGoalDays(30)" class="dur-btn py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px]">1 Bln</button>
+            <button onclick="setGoalDays(60)" class="dur-btn py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px]">2 Bln</button>
+            <button onclick="setGoalDays(90)" class="dur-btn py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px]">3 Bln</button>
+            <button onclick="setGoalDays(120)" class="dur-btn py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px]">4 Bln</button>
+            <button onclick="setGoalDays(180)" class="dur-btn py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px]">6 Bln</button>
+            <button onclick="setGoalDays(365)" class="dur-btn py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px]">12 Bln</button>
+            <div class="col-span-2 flex items-center gap-1">
+              <input type="number" id="goal-days" value="90" min="7" oninput="calculateGoalPreview()" class="w-full px-2.5 py-1.5 text-xs text-center" />
+              <span class="text-[11px] text-zinc-400">hari</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Pace -->
+        <div class="space-y-1.5">
+          <p class="text-xs font-semibold text-lime-400">4. Preferensi kecepatan perubahan</p>
+          <select id="goal-pace" onchange="calculateGoalPreview()" class="w-full px-3 py-2 text-xs">
+            <option value="conservative">Conservative — Perubahan bertahap, paling mudah dipertahankan</option>
+            <option value="moderate" selected>Moderate — Seimbang antara kecepatan & keamanan</option>
+            <option value="faster">Faster — Lebih cepat (dibatasi ambang aman)</option>
+          </select>
+        </div>
+
+        <!-- Feasibility Analysis Warning -->
+        <div id="goal-warning-box" class="hidden rounded-xl p-3 border border-red-500/40 bg-red-500/10 text-xs text-red-200 space-y-1"></div>
+
+        <!-- Smart Recommendation Result -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-white">Rekomendasi Kalori & Makro</h3>
+            <span id="goal-status-badge" class="text-[10px] px-2 py-0.5 rounded-full badge-high">Feasible</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="flex justify-between bg-zinc-950 p-2 rounded-lg"><span class="text-zinc-400">BMR</span><span class="font-bold" id="rec-bmr">-</span></div>
+            <div class="flex justify-between bg-zinc-950 p-2 rounded-lg"><span class="text-zinc-400">TDEE</span><span class="font-bold" id="rec-tdee">-</span></div>
+            <div class="flex justify-between bg-zinc-950 p-2 rounded-lg"><span class="text-zinc-400">Adjustment</span><span class="font-bold text-lime-400" id="rec-adj">-</span></div>
+            <div class="flex justify-between bg-zinc-950 p-2 rounded-lg"><span class="text-zinc-400">Daily Target</span><span class="font-bold text-white" id="rec-target">-</span></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="bg-zinc-950 p-2 rounded-lg"><p class="text-[10px] text-zinc-400">Protein</p><p class="font-bold text-lime-400" id="rec-p">-</p></div>
+            <div class="bg-zinc-950 p-2 rounded-lg"><p class="text-[10px] text-zinc-400">Karbo</p><p class="font-bold text-sky-400" id="rec-c">-</p></div>
+            <div class="bg-zinc-950 p-2 rounded-lg"><p class="text-[10px] text-zinc-400">Lemak</p><p class="font-bold text-amber-400" id="rec-f">-</p></div>
+          </div>
+          <p class="text-[10px] text-zinc-500">Pendekatan energi awal: 1 kg ≈ 7.700 kcal. Ini adalah estimasi awal dan harus dievaluasi setiap 7 hari berdasarkan tren berat badan aktual.</p>
+          <button onclick="saveWeightGoal()" class="lime-btn w-full py-2.5 rounded-xl text-sm">Terapkan Target Ini</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: AI FITNESS COACH ==================== -->
+    <section id="tab-coach" class="tab-view hidden space-y-4">
+      <div class="glass-card p-4 flex flex-col h-[72vh]">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">AI Fitness Coach</h2>
+            <p class="text-[11px] text-zinc-400" id="coach-mode-label">Membaca data nutrisi, workout, running & target berat badan Anda secara real-time.</p>
+          </div>
+          <button onclick="clearCoachChat()" class="text-[10px] text-zinc-400 hover:text-white px-2 py-1 rounded bg-zinc-900">Clear</button>
+        </div>
+
+        <div id="coach-messages" class="flex-1 overflow-y-auto space-y-3 pr-1 text-xs"></div>
+
+        <div class="flex flex-wrap gap-1.5 my-2.5">
+          <button onclick="askCoachQuick('Berapa sisa kalori saya hari ini?')" class="text-[10px] px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300">Sisa kalori?</button>
+          <button onclick="askCoachQuick('Berapa protein yang masih kurang?')" class="text-[10px] px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300">Kurang protein?</button>
+          <button onclick="askCoachQuick('Berapa kalori gym & lari saya hari ini?')" class="text-[10px] px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300">Kalori olahraga?</button>
+          <button onclick="askCoachQuick('Berapa lama lagi mencapai target berat badan?')" class="text-[10px] px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300">Progres target?</button>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="coach-input" onkeypress="if(event.key==='Enter') sendCoachMessage()" class="flex-1 px-3 py-2.5 text-xs" placeholder="Tanya coach tentang nutrisi, workout, running, atau target..." />
+          <button onclick="sendCoachMessage()" id="btn-coach-send" class="lime-btn px-4 py-2.5 rounded-xl text-xs">Kirim</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: SETTINGS & API ==================== -->
+    <section id="tab-settings" class="tab-view hidden space-y-4">
+      <div class="glass-card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">Profil Biometrik & Model Energi</h2>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Usia (tahun)</label>
+            <input type="number" id="set-age" class="w-full px-3 py-2" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Tinggi Badan (cm)</label>
+            <input type="number" id="set-height" class="w-full px-3 py-2" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Jenis Kelamin</label>
+            <select id="set-gender" class="w-full px-3 py-2">
+              <option value="male">Laki-laki</option>
+              <option value="female">Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Activity Factor (TDEE)</label>
+            <select id="set-activity" class="w-full px-3 py-2">
+              <option value="1.2">Sedentary (1.2)</option>
+              <option value="1.375">Light Active (1.375)</option>
+              <option value="1.55">Moderate (1.55)</option>
+              <option value="1.725">Very Active (1.725)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Energy Integration Model (Mencegah Double Counting)</label>
+          <select id="set-energy-model" class="w-full px-3 py-2 text-xs">
+            <option value="activity_adjusted">1. Activity-Adjusted TDEE (Default — Kalori olahraga = statistik saja)</option>
+            <option value="sedentary_plus_exercise">2. Sedentary Baseline + Exercise Expenditure (Menambah kalori olahraga ke sisa)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- DIRECT GEMINI API KEY -->
+      <div class="glass-card p-4 space-y-3 border-lime-400/30">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">Gemini API (Langsung di Browser)</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-lime-400/10 text-lime-400 border border-lime-400/30">Recommended untuk Lokal</span>
+        </div>
+        <p class="text-[11px] text-zinc-400 leading-relaxed">
+          Masukkan <b>Gemini API Key</b> dari Google AI Studio. Key hanya disimpan di <code>localStorage</code> browser kamu (tidak dikirim ke server lain). Aktif untuk <b>AI Food Analyzer</b> dan <b>AI Fitness Coach</b>. Jangan taruh file yang berisi key di repo GitHub publik.
+        </p>
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Gemini API Key</label>
+          <div class="flex gap-2">
+            <input type="password" id="set-gemini-key" placeholder="AIzaSy..." class="flex-1 px-3 py-2 text-xs font-mono" />
+            <button type="button" onclick="toggleGeminiKeyVisibility()" class="px-3 py-2 rounded-lg bg-zinc-800 text-xs text-zinc-300" id="btn-toggle-key">Lihat</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Model Gemini</label>
+          <select id="set-gemini-model" class="w-full px-3 py-2 text-xs font-mono">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Cepat & Direkomendasikan)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Lebih Akurat)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+        <div id="gemini-test-result" class="hidden text-[11px] rounded-xl p-2.5 border"></div>
+        <button type="button" onclick="testGeminiConnection()" id="btn-test-gemini" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-lime-400">Tes Koneksi Gemini API</button>
+      </div>
+
+      <!-- OPTIONAL BACKEND ENDPOINT -->
+      <div class="glass-card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">Alternatif: Backend Endpoint URL (Opsional)</h2>
+        <p class="text-[11px] text-zinc-400 leading-relaxed">
+          Jika memakai proxy Vercel / Netlify Functions (<code>/api/ai/analyze-food</code>), isi URL di bawah. Dipakai otomatis jika kolom Gemini API Key di atas kosong.
+        </p>
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Backend Endpoint URL</label>
+          <input type="url" id="set-api-url" placeholder="https://nama-project.vercel.app/api/ai/analyze-food" class="w-full px-3 py-2 text-xs font-mono" />
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="saveSettings()" class="lime-btn flex-1 py-2.5 rounded-xl text-xs">Simpan Pengaturan</button>
+          <button onclick="exportAllData()" class="px-3 py-2.5 rounded-xl bg-zinc-800 text-xs text-zinc-200">Export JSON</button>
+          <button onclick="resetAllData()" class="px-3 py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-red-300">Reset Data</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#09090b]/95 backdrop-blur border-t border-zinc-800 px-2 py-2">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1 text-[10px] font-medium">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn tab-active flex flex-col items-center gap-0.5 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Home
+      </button>
+      <button onclick="switchTab('exercise')" data-tab="exercise" class="nav-btn text-zinc-400 flex flex-col items-center gap-0.5 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h2m12 0h2M6 7v10M18 7v10M6 12h12"/></svg>
+        Workout
+      </button>
+      <button onclick="switchTab('nutrition')" data-tab="nutrition" class="nav-btn text-zinc-400 flex flex-col items-center gap-0.5 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+        AI Food
+      </button>
+      <button onclick="switchTab('goal')" data-tab="goal" class="nav-btn text-zinc-400 flex flex-col items-center gap-0.5 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        Goal
+      </button>
+      <button onclick="switchTab('coach')" data-tab="coach" class="nav-btn text-zinc-400 flex flex-col items-center gap-0.5 py-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        Coach
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ============================================================
+    // 1. DATABASE SCHEMA & SAFE MIGRATION (localStorage)
+    // ============================================================
+    const DB_KEY = 'my_fit_journey_v2_db';
+    const uid = (p='id') => `${p}_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+    const todayStr = () => new Date().toISOString().split('T')[0];
+
+    function getDefaultGoal() {
+      return {
+        id: uid('goal'),
+        type: 'bulk',
+        start_weight: 60.0,
+        target_weight: 63.0,
+        duration_days: 90,
+        pace: 'moderate',
+        start_date: todayStr(),
+        end_date: new Date(Date.now() + 90*86400000).toISOString().split('T')[0],
+        daily_adjustment: 257,
+        daily_target_kcal: 2457,
+        protein_g: 120, carbs_g: 335, fat_g: 71,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    const DEFAULT_DB = {
+      profile: {
+        user_id: 'local_user_1',
+        current_weight: 60.0,
+        height_cm: 170,
+        age: 26,
+        gender: 'male',
+        activity_factor: 1.55,
+        energy_model: 'activity_adjusted',
+        gemini_api_key: '',
+        gemini_model: 'gemini-2.5-flash',
+        ai_endpoint: ''
+      },
+      weight_history: [{ id: uid('w'), date: todayStr(), weight: 60.0, created_at: new Date().toISOString() }],
+      exercise_logs: [],
+      exercise_sets: [],
+      exercise_calorie_estimates: [],
+      workout_sessions: [],
+      food_entries: [],
+      food_items: [],
+      food_nutrition: [],
+      ai_food_analysis: [],
+      favorite_meals: [
+        { name: 'Nasi putih 200g + Telur ceplok 2 + Tempe goreng 3', text: 'nasi putih 200 gram, telur ceplok 2 butir, tempe goreng 3 potong' },
+        { name: 'Sarapan Susu Ultra Milk + Roti + Pisang', text: 'susu Ultra Milk full cream 250 ml, roti tawar 2 lembar, pisang 1 buah' }
+      ],
+      weight_goals: [getDefaultGoal()],
+      goal_history: [],
+      calorie_targets: [],
+      calorie_adjustment_history: [],
+      coach_messages: []
+    };
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = {
+            ...DEFAULT_DB,
+            ...parsed,
+            profile: { ...DEFAULT_DB.profile, ...(parsed.profile || {}) }
+          };
+          if (!Array.isArray(merged.weight_goals) || merged.weight_goals.length === 0) {
+            merged.weight_goals = [getDefaultGoal()];
+          }
+          ['weight_history','exercise_logs','exercise_sets','exercise_calorie_estimates','workout_sessions','food_entries','food_items','food_nutrition','ai_food_analysis','favorite_meals','goal_history','calorie_targets','calorie_adjustment_history','coach_messages'].forEach(k => {
+            if (!Array.isArray(merged[k])) merged[k] = DEFAULT_DB[k];
+          });
+          if (!merged.profile.current_weight || isNaN(merged.profile.current_weight)) {
+            merged.profile.current_weight = 60.0;
+          }
+          return merged;
+        }
+      } catch(e) {
+        console.warn('Resetting corrupted DB:', e);
+      }
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_DB));
+      localStorage.setItem(DB_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    let DB = loadDB();
+    const saveDB = () => localStorage.setItem(DB_KEY, JSON.stringify(DB));
+
+    function getActiveGoal() {
+      if (!Array.isArray(DB.weight_goals) || DB.weight_goals.length === 0) {
+        DB.weight_goals = [getDefaultGoal()];
+      }
+      return DB.weight_goals[DB.weight_goals.length - 1];
+    }
+
+    // ============================================================
+    // 2. EXERCISE CATALOG & MET ENGINE
+    // ============================================================
+    const EXERCISES = {
+      gym: [
+        { name: 'Bench Press', muscle: 'Chest', baseMet: 5.0 },
+        { name: 'Incline Bench Press', muscle: 'Chest', baseMet: 5.0 },
+        { name: 'Dumbbell Press', muscle: 'Chest', baseMet: 4.8 },
+        { name: 'Push Up', muscle: 'Chest', baseMet: 4.5 },
+        { name: 'Pull Up', muscle: 'Back', baseMet: 5.5 },
+        { name: 'Chin Up', muscle: 'Back', baseMet: 5.5 },
+        { name: 'Lat Pulldown', muscle: 'Back', baseMet: 4.5 },
+        { name: 'Seated Cable Row', muscle: 'Back', baseMet: 4.5 },
+        { name: 'Dumbbell Row', muscle: 'Back', baseMet: 4.8 },
+        { name: 'Barbell Row', muscle: 'Back', baseMet: 5.2 },
+        { name: 'Bicep Curl', muscle: 'Biceps', baseMet: 3.5 },
+        { name: 'Hammer Curl', muscle: 'Biceps', baseMet: 3.5 },
+        { name: 'Tricep Pushdown', muscle: 'Triceps', baseMet: 3.5 },
+        { name: 'Shoulder Press', muscle: 'Shoulders', baseMet: 4.8 },
+        { name: 'Lateral Raise', muscle: 'Shoulders', baseMet: 3.5 },
+        { name: 'Squat', muscle: 'Legs', baseMet: 6.0 },
+        { name: 'Leg Press', muscle: 'Legs', baseMet: 5.0 },
+        { name: 'Deadlift', muscle: 'Posterior Chain', baseMet: 6.5 },
+        { name: 'Romanian Deadlift', muscle: 'Posterior Chain', baseMet: 5.5 },
+        { name: 'Leg Curl', muscle: 'Legs', baseMet: 3.8 },
+        { name: 'Leg Extension', muscle: 'Legs', baseMet: 3.8 },
+        { name: 'Calf Raise', muscle: 'Legs', baseMet: 3.2 },
+        { name: 'Plank', muscle: 'Core', baseMet: 3.8 },
+        { name: 'Sit Up', muscle: 'Core', baseMet: 4.0 },
+        { name: 'Leg Raise', muscle: 'Core', baseMet: 4.0 }
+      ],
+      cardio: [
+        { name: 'Outdoor Running', muscle: 'Full Body / Cardio', baseMet: 9.8 },
+        { name: 'Treadmill Running', muscle: 'Full Body / Cardio', baseMet: 9.0 },
+        { name: 'Walking', muscle: 'Legs / Cardio', baseMet: 3.5 },
+        { name: 'Incline Walking', muscle: 'Legs / Cardio', baseMet: 6.0 },
+        { name: 'Cycling', muscle: 'Legs / Cardio', baseMet: 7.5 },
+        { name: 'Stationary Bike', muscle: 'Legs / Cardio', baseMet: 6.8 },
+        { name: 'Jump Rope', muscle: 'Full Body / Cardio', baseMet: 11.0 },
+        { name: 'Stair Climbing', muscle: 'Legs / Cardio', baseMet: 8.8 }
+      ],
+      bodyweight: [
+        { name: 'Push Up', muscle: 'Chest', baseMet: 4.5 },
+        { name: 'Pull Up', muscle: 'Back', baseMet: 5.5 },
+        { name: 'Chin Up', muscle: 'Back', baseMet: 5.5 },
+        { name: 'Squat', muscle: 'Legs', baseMet: 5.0 },
+        { name: 'Lunges', muscle: 'Legs', baseMet: 5.0 },
+        { name: 'Burpees', muscle: 'Full Body', baseMet: 8.0 },
+        { name: 'Plank', muscle: 'Core', baseMet: 3.8 },
+        { name: 'Mountain Climbers', muscle: 'Core / Cardio', baseMet: 8.0 }
+      ]
+    };
+
+    function computeExerciseMET(category, baseMet, rpe, restSec) {
+      let met = baseMet;
+      if (category === 'gym' || category === 'bodyweight') {
+        if (rpe <= 4) met *= 0.80;
+        else if (rpe <= 7) met *= 1.0;
+        else if (rpe <= 9) met *= 1.15;
+        else met *= 1.25;
+        if (restSec > 0 && restSec <= 45) met += 0.5;
+      }
+      return Math.max(2.5, Math.min(14.0, Math.round(met * 10) / 10));
+    }
+
+    function calcMetCalories(met, bwKg, durationMin) {
+      const est = met * 3.5 * bwKg / 200 * durationMin;
+      return {
+        kcal: Math.round(est),
+        low: Math.round(est * 0.85),
+        high: Math.round(est * 1.15)
+      };
+    }
+
+    function calcRunningMET(distKm, durMin) {
+      const speedKmh = durMin > 0 ? (distKm / (durMin / 60)) : 8;
+      if (speedKmh < 6.4) return 6.0;
+      if (speedKmh < 8.0) return 8.3;
+      if (speedKmh < 9.7) return 9.0;
+      if (speedKmh < 10.8) return 9.8;
+      if (speedKmh < 12.1) return 11.0;
+      if (speedKmh < 13.7) return 11.8;
+      return 12.8;
+    }
+
+    // ============================================================
+    // 3. HYBRID INDONESIAN FOOD DATABASE (OFFLINE FALLBACK)
+    // ============================================================
+    const TKPI_FALLBACK_DB = [
+      { keys: ['nasi goreng'], name: 'Nasi goreng', unit: 'porsi', w: 300, kcal: 550, p: 12, c: 75, f: 22, conf: 'medium', src: 'TKPI Fallback' },
+      { keys: ['kaki naga'], name: 'Kaki naga', unit: 'pcs', w: 30, kcal: 60, p: 2.7, c: 6, f: 3, conf: 'low', src: 'Produk Sejenis' },
+      { keys: ['nasi putih', 'nasi'], name: 'Nasi putih', unit: 'g', w: 100, kcal: 130, p: 2.7, c: 28.2, f: 0.3, conf: 'high', src: 'TKPI', perGram: true },
+      { keys: ['telur ceplok', 'telur mata sapi'], name: 'Telur ceplok', unit: 'butir', w: 55, kcal: 95, p: 6.5, c: 0.5, f: 7.5, conf: 'high', src: 'TKPI' },
+      { keys: ['telur rebus', 'telur'], name: 'Telur', unit: 'butir', w: 55, kcal: 78, p: 6.3, c: 0.6, f: 5.3, conf: 'high', src: 'TKPI' },
+      { keys: ['tempe goreng', 'tempe'], name: 'Tempe goreng', unit: 'potong', w: 30, kcal: 65, p: 5.5, c: 3.0, f: 3.5, conf: 'medium', src: 'TKPI' },
+      { keys: ['ayam goreng', 'ayam'], name: 'Ayam goreng', unit: 'potong', w: 100, kcal: 240, p: 22, c: 2, f: 15, conf: 'medium', src: 'TKPI' },
+      { keys: ['susu ultra milk', 'ultra milk', 'susu full cream'], name: 'Susu Ultra Milk Full Cream', unit: 'ml', w: 250, kcal: 150, p: 8, c: 12, f: 8, conf: 'high', src: 'Nutrition Label', per250ml: true },
+      { keys: ['roti tawar', 'roti'], name: 'Roti tawar', unit: 'lembar', w: 35, kcal: 90, p: 2.8, c: 17, f: 1.2, conf: 'medium', src: 'TKPI' },
+      { keys: ['pisang'], name: 'Pisang', unit: 'buah', w: 100, kcal: 95, p: 1.1, c: 24, f: 0.3, conf: 'high', src: 'TKPI' },
+      { keys: ['es teh manis', 'teh manis'], name: 'Es teh manis', unit: 'gelas', w: 250, kcal: 90, p: 0, c: 22, f: 0, conf: 'medium', src: 'Estimasi Standar' },
+      { keys: ['rendang'], name: 'Rendang sapi', unit: 'potong', w: 70, kcal: 195, p: 14, c: 4, f: 14, conf: 'medium', src: 'TKPI' },
+      { keys: ['sayur nangka', 'gulai nangka'], name: 'Sayur nangka', unit: 'porsi', w: 100, kcal: 105, p: 2, c: 10, f: 6.5, conf: 'low', src: 'Estimasi Standar' },
+      { keys: ['daun singkong'], name: 'Sayur daun singkong', unit: 'porsi', w: 70, kcal: 50, p: 3, c: 5, f: 2, conf: 'low', src: 'Estimasi Standar' },
+      { keys: ['kuah gulai'], name: 'Kuah gulai', unit: 'sdm', w: 30, kcal: 45, p: 0.5, c: 1.5, f: 4, conf: 'low', src: 'Estimasi Standar' }
+    ];
+
+    function parseIndonesianNumber(str) {
+      const s = str.toLowerCase();
+      if (/\b(satu|sepiring|sepotong|sebuah|segelas|selembar|sebutir|secentong)\b/.test(s)) return 1;
+      if (/\bdua\b/.test(s)) return 2;
+      if (/\btiga\b/.test(s)) return 3;
+      if (/\bempat\b/.test(s)) return 4;
+      if (/\blima\b/.test(s)) return 5;
+      const m = s.match(/(\d+(?:[.,]\d+)?)/);
+      return m ? parseFloat(m[1].replace(',', '.')) : 1;
+    }
+
+    function offlineHybridParse(text) {
+      const lower = text.toLowerCase();
+      const clauses = lower.split(/,| dan | dengan |\+|\n/).map(s => s.trim()).filter(Boolean);
+      const found = [];
+      const assumptions = [];
+      for (const clause of clauses) {
+        for (const item of TKPI_FALLBACK_DB) {
+          if (item.keys.some(k => clause.includes(k))) {
+            let qty = parseIndonesianNumber(clause);
+            let mult = qty;
+            if (item.perGram) {
+              const gMatch = clause.match(/(\d+)\s*(g|gr|gram)/);
+              if (gMatch) { qty = parseFloat(gMatch[1]); mult = qty / 100; }
+              else if (clause.includes('centong')) { qty = parseIndonesianNumber(clause) * 100; mult = qty / 100; assumptions.push(`${item.name}: 1 centong diasumsikan 100g.`); }
+              else { qty = 150; mult = 1.5; assumptions.push(`${item.name}: tanpa ukuran berat, diasumsikan porsi standar 150g.`); }
+            } else if (item.per250ml) {
+              const mlMatch = clause.match(/(\d+)\s*ml/);
+              if (mlMatch) { qty = parseFloat(mlMatch[1]); mult = qty / 250; }
+              else { qty = 250; mult = 1; assumptions.push(`${item.name}: diasumsikan 1 gelas/kotak 250ml.`); }
+            }
+            found.push({
+              name: item.name,
+              quantity: qty,
+              unit: item.unit,
+              estimated_weight_g: Math.round(item.w * mult),
+              calories_kcal: Math.round(item.kcal * mult),
+              protein_g: Math.round(item.p * mult * 10) / 10,
+              carbs_g: Math.round(item.c * mult * 10) / 10,
+              fat_g: Math.round(item.f * mult * 10) / 10,
+              confidence: item.conf,
+              source_type: item.src
+            });
+            break;
+          }
+        }
+      }
+      if (found.length === 0) {
+        assumptions.push('Makanan tidak ditemukan di database lokal TKPI Fallback. Isi Gemini API Key di Pengaturan agar AI dapat menganalisis makanan bebas.');
+      }
+      return { food_items: found, assumptions, source: 'TKPI Hybrid Fallback (Offline)' };
+    }
+
+    // ============================================================
+    // 4. DIRECT GEMINI REST API HELPER
+    // ============================================================
+    async function callGeminiAPI(promptText, { jsonMode = false, systemInstruction = '' } = {}) {
+      const apiKey = (DB.profile.gemini_api_key || '').trim();
+      if (!apiKey) throw new Error('Gemini API Key belum diisi di Pengaturan.');
+      const model = DB.profile.gemini_model || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: promptText }] }],
+        generationConfig: {
+          temperature: jsonMode ? 0.2 : 0.7
+        }
+      };
+      if (systemInstruction) {
+        body.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
+      if (jsonMode) {
+        body.generationConfig.responseMimeType = 'application/json';
+      }
+
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const msg = data?.error?.message || `HTTP ${resp.status}`;
+        throw new Error(msg);
+      }
+
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!text) throw new Error('Respons Gemini kosong.');
+      return text;
+    }
+
+    function extractJsonObject(rawText) {
+      const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (match) return JSON.parse(match[0]);
+        throw e;
+      }
+    }
+
+    // ============================================================
+    // 5. BMR, TDEE & SMART GOAL CALCULATOR
+    // ============================================================
+    function calcBMR(weightKg) {
+      const { height_cm, age, gender } = DB.profile;
+      return Math.round(gender === 'male'
+        ? (10 * weightKg + 6.25 * height_cm - 5 * age + 5)
+        : (10 * weightKg + 6.25 * height_cm - 5 * age - 161));
+    }
+
+    function calcTDEE(weightKg) {
+      const factor = DB.profile.energy_model === 'sedentary_plus_exercise' ? 1.2 : DB.profile.activity_factor;
+      return Math.round(calcBMR(weightKg) * factor);
+    }
+
+    function calcMacros(targetKcal, weightKg, goalType) {
+      const pPerKg = goalType === 'cut' ? 2.0 : goalType === 'recomp' ? 2.0 : 1.8;
+      const p = Math.round(weightKg * pPerKg);
+      const f = Math.round((targetKcal * 0.25) / 9);
+      const c = Math.max(0, Math.round((targetKcal - p * 4 - f * 9) / 4));
+      return { p, c, f };
+    }
+
+    // ============================================================
+    // 6. UI NAVIGATION & RENDERING
+    // ============================================================
+    let currentTab = 'dashboard';
+    let chartMode = 'daily';
+    let exerciseChartInstance = null;
+    let pendingAnalysisItems = [];
+    let selectedGoalType = 'bulk';
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('tab-active', btn.dataset.tab === tab);
+        btn.classList.toggle('text-zinc-400', btn.dataset.tab !== tab);
+      });
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'exercise') renderExerciseTab();
+      if (tab === 'nutrition') renderNutritionTab();
+      if (tab === 'goal') renderGoalTab();
+      if (tab === 'coach') renderCoachTab();
+      if (tab === 'settings') renderSettingsTab();
+    }
+
+    function hasDirectGemini() {
+      return !!(DB.profile.gemini_api_key && DB.profile.gemini_api_key.trim().length > 10);
+    }
+
+    function hasBackendEndpoint() {
+      return !!(DB.profile.ai_endpoint && DB.profile.ai_endpoint.trim().startsWith('http'));
+    }
+
+    function updateAIStatusBadge() {
+      const pill = document.getElementById('ai-status-pill');
+      if (hasDirectGemini() || hasBackendEndpoint()) {
+        pill.textContent = hasDirectGemini() ? 'Gemini AI Ready' : 'AI Backend Ready';
+        pill.className = 'cursor-pointer text-[10px] font-semibold px-2.5 py-1 rounded-full border border-lime-500/40 bg-lime-500/10 text-lime-400';
+      } else {
+        pill.textContent = 'AI Not Configured';
+        pill.className = 'cursor-pointer text-[10px] font-semibold px-2.5 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-400';
+      }
+    }
+
+    function getTodayTotals() {
+      const t = todayStr();
+      const foods = DB.food_entries.filter(f => f.date === t);
+      const consumed = foods.reduce((a, b) => a + (Number(b.calories_kcal) || 0), 0);
+      const p = foods.reduce((a, b) => a + (Number(b.protein_g) || 0), 0);
+      const c = foods.reduce((a, b) => a + (Number(b.carbs_g) || 0), 0);
+      const f = foods.reduce((a, b) => a + (Number(b.fat_g) || 0), 0);
+
+      const exLogs = DB.exercise_logs.filter(e => e.date === t);
+      const gymKcal = exLogs.filter(e => e.category !== 'running').reduce((a, b) => a + (Number(b.estimated_kcal) || 0), 0);
+      const runKcal = exLogs.filter(e => e.category === 'running').reduce((a, b) => a + (Number(b.estimated_kcal) || 0), 0);
+      const dur = exLogs.reduce((a, b) => a + (Number(b.duration_min) || 0), 0);
+
+      return { consumed: Math.round(consumed), p: Math.round(p), c: Math.round(c), f: Math.round(f), gymKcal, runKcal, totalEx: gymKcal + runKcal, dur };
+    }
+
+    function renderDashboard() {
+      updateAIStatusBadge();
+      const activeGoal = getActiveGoal();
+      const tot = getTodayTotals();
+      const modelLabel = DB.profile.energy_model === 'sedentary_plus_exercise'
+        ? 'Sedentary Baseline + Exercise'
+        : 'Activity-Adjusted TDEE';
+      document.getElementById('dash-energy-model-label').textContent = modelLabel;
+      document.getElementById('quick-weight-input').value = DB.profile.current_weight;
+
+      const targetKcal = Number(activeGoal.daily_target_kcal) || 2200;
+      const effectiveTarget = DB.profile.energy_model === 'sedentary_plus_exercise'
+        ? targetKcal + tot.totalEx
+        : targetKcal;
+      const remaining = Math.round(effectiveTarget - tot.consumed);
+
+      document.getElementById('dash-target-kcal').textContent = targetKcal;
+      document.getElementById('dash-consumed-kcal').textContent = tot.consumed;
+      document.getElementById('dash-remaining-kcal').textContent = remaining;
+      document.getElementById('dash-remaining-note').textContent = DB.profile.energy_model === 'sedentary_plus_exercise'
+        ? '+ olahraga aktif' : 'tanpa double-count';
+      document.getElementById('dash-exercise-kcal').textContent = tot.totalEx;
+
+      const pTgt = Number(activeGoal.protein_g) || 120;
+      const cTgt = Number(activeGoal.carbs_g) || 250;
+      const fTgt = Number(activeGoal.fat_g) || 65;
+
+      document.getElementById('dash-p').textContent = tot.p;
+      document.getElementById('dash-p-tgt').textContent = pTgt;
+      document.getElementById('dash-c').textContent = tot.c;
+      document.getElementById('dash-c-tgt').textContent = cTgt;
+      document.getElementById('dash-f').textContent = tot.f;
+      document.getElementById('dash-f-tgt').textContent = fTgt;
+
+      document.getElementById('bar-p').style.width = `${Math.min(100, (tot.p / Math.max(1, pTgt)) * 100)}%`;
+      document.getElementById('bar-c').style.width = `${Math.min(100, (tot.c / Math.max(1, cTgt)) * 100)}%`;
+      document.getElementById('bar-f').style.width = `${Math.min(100, (tot.f / Math.max(1, fTgt)) * 100)}%`;
+
+      document.getElementById('dash-gym-kcal').textContent = `${tot.gymKcal} kcal`;
+      document.getElementById('dash-run-kcal').textContent = `${tot.runKcal} kcal`;
+      document.getElementById('dash-ex-dur').textContent = `${tot.dur} mnt`;
+
+      const weekAgo = new Date(Date.now() - 6*86400000).toISOString().split('T')[0];
+      const weekKcal = DB.exercise_logs.filter(e => e.date >= weekAgo).reduce((a, b) => a + (Number(b.estimated_kcal) || 0), 0);
+      document.getElementById('dash-week-kcal').textContent = `${weekKcal} kcal`;
+
+      const curW = Number(DB.profile.current_weight) || 60;
+      const startW = Number(activeGoal.start_weight) || curW;
+      const tgtW = Number(activeGoal.target_weight) || curW;
+      const durDays = Math.max(7, Number(activeGoal.duration_days) || 90);
+
+      document.getElementById('dash-cur-w').textContent = `${curW} kg`;
+      document.getElementById('dash-tgt-w').textContent = `${tgtW} kg`;
+      const wkRate = ((tgtW - startW) / (durDays / 7));
+      document.getElementById('dash-rate-w').textContent = `${wkRate >= 0 ? '+' : ''}${wkRate.toFixed(2)} kg/mgg`;
+      document.getElementById('dash-end-date').textContent = activeGoal.end_date || '-';
+
+      checkReassessment();
+      renderExerciseChart();
+    }
+
+    function saveQuickWeight() {
+      const val = parseFloat(document.getElementById('quick-weight-input').value);
+      if (isNaN(val) || val < 20 || val > 250) return alert('Masukkan berat badan yang valid.');
+      DB.profile.current_weight = val;
+      DB.weight_history.push({ id: uid('w'), date: todayStr(), weight: val, created_at: new Date().toISOString() });
+      const activeGoal = getActiveGoal();
+      const macros = calcMacros(activeGoal.daily_target_kcal, val, activeGoal.type);
+      activeGoal.protein_g = macros.p;
+      saveDB();
+      renderDashboard();
+    }
+
+    function setChartMode(mode) {
+      chartMode = mode;
+      ['daily', 'weekly', 'monthly'].forEach(m => {
+        const b = document.getElementById(`chart-btn-${m}`);
+        b.className = m === mode
+          ? 'text-[10px] px-2 py-1 rounded bg-lime-400 text-zinc-950 font-bold'
+          : 'text-[10px] px-2 py-1 rounded text-zinc-400';
+      });
+      renderExerciseChart();
+    }
+
+    function renderExerciseChart() {
+      const ctx = document.getElementById('exerciseChart');
+      const fallback = document.getElementById('chart-fallback-msg');
+      if (!ctx) return;
+      if (typeof Chart === 'undefined') {
+        if (fallback) fallback.classList.remove('hidden');
+        return;
+      }
+      if (fallback) fallback.classList.add('hidden');
+
+      let labels = [], gymData = [], runData = [];
+      const count = chartMode === 'daily' ? 7 : chartMode === 'weekly' ? 4 : 6;
+      for (let i = count - 1; i >= 0; i--) {
+        if (chartMode === 'daily') {
+          const d = new Date(Date.now() - i * 86400000).toISOString().split('T')[0];
+          labels.push(d.slice(5));
+          const logs = DB.exercise_logs.filter(e => e.date === d);
+          gymData.push(logs.filter(e => e.category !== 'running').reduce((a,b) => a+(Number(b.estimated_kcal)||0), 0));
+          runData.push(logs.filter(e => e.category === 'running').reduce((a,b) => a+(Number(b.estimated_kcal)||0), 0));
+        } else if (chartMode === 'weekly') {
+          const start = new Date(Date.now() - (i+1)*7*86400000).toISOString().split('T')[0];
+          const end = new Date(Date.now() - i*7*86400000).toISOString().split('T')[0];
+          labels.push(`W-${i+1}`);
+          const logs = DB.exercise_logs.filter(e => e.date > start && e.date <= end);
+          gymData.push(logs.filter(e => e.category !== 'running').reduce((a,b) => a+(Number(b.estimated_kcal)||0), 0));
+          runData.push(logs.filter(e => e.category === 'running').reduce((a,b) => a+(Number(b.estimated_kcal)||0), 0));
+        } else {
+          const dt = new Date();
+          dt.setMonth(dt.getMonth() - i);
+          const ym = dt.toISOString().slice(0, 7);
+          labels.push(ym);
+          const logs = DB.exercise_logs.filter(e => e.date.startsWith(ym));
+          gymData.push(logs.filter(e => e.category !== 'running').reduce((a,b) => a+(Number(b.estimated_kcal)||0), 0));
+          runData.push(logs.filter(e => e.category === 'running').reduce((a,b) => a+(Number(b.estimated_kcal)||0), 0));
+        }
+      }
+      try {
+        if (exerciseChartInstance) exerciseChartInstance.destroy();
+        exerciseChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Gym/BW', data: gymData, backgroundColor: '#a3e635', borderRadius: 4 },
+              { label: 'Running', data: runData, backgroundColor: '#38bdf8', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, ticks: { color: '#a1a1aa', font: { size: 10 } }, grid: { display: false } },
+              y: { stacked: true, ticks: { color: '#a1a1aa', font: { size: 10 } }, grid: { color: '#27272a' } }
+            },
+            plugins: { legend: { labels: { color: '#d4d4d8', font: { size: 10 } } } }
+          }
+        });
+      } catch (err) {
+        console.warn('Chart render failed:', err);
+        if (fallback) fallback.classList.remove('hidden');
+      }
+    }
+
+    // Dynamic 7-day reassessment check
+    function checkReassessment() {
+      const box = document.getElementById('reassessment-banner');
+      if (DB.weight_history.length < 3) { box.classList.add('hidden'); return; }
+      const oldest = DB.weight_history[0];
+      const newest = DB.weight_history[DB.weight_history.length - 1];
+      const daysDiff = (new Date(newest.date) - new Date(oldest.date)) / 86400000;
+      if (daysDiff >= 14 && Math.abs(newest.weight - oldest.weight) < 0.2) {
+        const g = getActiveGoal();
+        if (g.type === 'bulk' || g.type === 'cut') {
+          const delta = g.type === 'bulk' ? '+150' : '-150';
+          document.getElementById('reassessment-text').textContent =
+            `Berat badanmu hampir tidak berubah dalam ${Math.round(daysDiff)} hari terakhir. Kami merekomendasikan penyesuaian ${delta} kcal/hari dari target saat ini.`;
+          box.classList.remove('hidden');
+        }
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+    function acceptReassessment() {
+      const g = getActiveGoal();
+      const adj = g.type === 'bulk' ? 150 : -150;
+      g.daily_adjustment += adj;
+      g.daily_target_kcal += adj;
+      DB.calorie_adjustment_history.push({ id: uid('adj'), date: todayStr(), delta: adj, reason: '14-day adaptive reassessment' });
+      saveDB();
+      document.getElementById('reassessment-banner').classList.add('hidden');
+      renderDashboard();
+    }
+    function dismissReassessment() {
+      document.getElementById('reassessment-banner').classList.add('hidden');
+    }
+
+    // ============================================================
+    // 7. EXERCISE TAB LOGIC
+    // ============================================================
+    let gymSets = [{ reps: 12, load: 20 }, { reps: 10, load: 20 }, { reps: 8, load: 20 }];
+
+    function setExerciseSubtab(sub) {
+      document.getElementById('ex-panel-gym').classList.toggle('hidden', sub !== 'gym');
+      document.getElementById('ex-panel-running').classList.toggle('hidden', sub !== 'running');
+      document.getElementById('ex-sub-gym').className = sub === 'gym'
+        ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-lime-400 text-zinc-950'
+        : 'flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300';
+      document.getElementById('ex-sub-run').className = sub === 'running'
+        ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-lime-400 text-zinc-950'
+        : 'flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300';
+    }
+
+    function populateExerciseDropdown() {
+      const cat = document.getElementById('gym-category').value;
+      const sel = document.getElementById('gym-exercise-select');
+      const customInp = document.getElementById('gym-custom-name');
+      if (cat === 'custom') {
+        sel.classList.add('hidden');
+        customInp.classList.remove('hidden');
+      } else {
+        sel.classList.remove('hidden');
+        customInp.classList.add('hidden');
+        sel.innerHTML = EXERCISES[cat].map(e => `<option value="${e.name}" data-met="${e.baseMet}" data-muscle="${e.muscle}">${e.name}</option>`).join('');
+      }
+      updateGymPreview();
+    }
+
+    function onExerciseSelected() { updateGymPreview(); }
+    function toggleGymQuickMode() {
+      const quick = document.getElementById('gym-quick-mode').checked;
+      document.getElementById('gym-sets-section').classList.toggle('hidden', quick);
+      updateGymPreview();
+    }
+
+    function renderGymSets() {
+      const c = document.getElementById('gym-sets-container');
+      c.innerHTML = gymSets.map((s, idx) => `
+        <div class="flex items-center gap-2 text-xs">
+          <span class="w-12 text-zinc-400 font-semibold">Set ${idx+1}</span>
+          <input type="number" step="0.5" value="${s.load}" onchange="gymSets[${idx}].load=parseFloat(this.value)||0;updateGymPreview()" class="w-20 px-2 py-1 text-center" placeholder="kg" />
+          <span class="text-zinc-500">kg ×</span>
+          <input type="number" value="${s.reps}" onchange="gymSets[${idx}].reps=parseInt(this.value)||0;updateGymPreview()" class="w-16 px-2 py-1 text-center" placeholder="reps" />
+          <span class="text-zinc-500">reps</span>
+          <button onclick="gymSets.splice(${idx},1);renderGymSets();updateGymPreview()" class="ml-auto text-red-400 hover:text-red-300">✕</button>
+        </div>
+      `).join('');
+    }
+    function addGymSetRow() {
+      const last = gymSets[gymSets.length - 1] || { reps: 10, load: parseFloat(document.getElementById('gym-load').value)||0 };
+      gymSets.push({ ...last });
+      renderGymSets();
+      updateGymPreview();
+    }
+
+    function updateGymPreview() {
+      const cat = document.getElementById('gym-category').value;
+      const bw = parseFloat(document.getElementById('gym-bw').value) || DB.profile.current_weight;
+      const dur = parseFloat(document.getElementById('gym-duration').value) || 0;
+      const rest = parseFloat(document.getElementById('gym-rest').value) || 90;
+      const rpe = parseFloat(document.getElementById('gym-rpe').value) || 7;
+      let baseMet = 5.0;
+      if (cat !== 'custom') {
+        const opt = document.getElementById('gym-exercise-select').selectedOptions[0];
+        if (opt) baseMet = parseFloat(opt.dataset.met) || 5.0;
+      }
+      const met = computeExerciseMET(cat, baseMet, rpe, rest);
+      const res = calcMetCalories(met, bw, dur);
+      document.getElementById('gym-preview-kcal').textContent = `${res.kcal} kcal`;
+      document.getElementById('gym-preview-meta').textContent = `MET: ${met} | Rentang: ${res.low}–${res.high} kcal`;
+    }
+
+    function saveGymExercise() {
+      const cat = document.getElementById('gym-category').value;
+      const isCustom = cat === 'custom';
+      const name = isCustom
+        ? (document.getElementById('gym-custom-name').value.trim() || 'Custom Activity')
+        : document.getElementById('gym-exercise-select').value;
+      const muscle = isCustom ? 'Custom' : (document.getElementById('gym-exercise-select').selectedOptions[0]?.dataset.muscle || 'General');
+      const baseMet = isCustom ? 5.0 : parseFloat(document.getElementById('gym-exercise-select').selectedOptions[0]?.dataset.met || 5.0);
+      const date = document.getElementById('gym-date').value || todayStr();
+      const bw = parseFloat(document.getElementById('gym-bw').value) || DB.profile.current_weight;
+      const dur = parseFloat(document.getElementById('gym-duration').value) || 0;
+      const rest = parseFloat(document.getElementById('gym-rest').value) || 90;
+      const rpe = parseFloat(document.getElementById('gym-rpe').value) || 7;
+      const quick = document.getElementById('gym-quick-mode').checked;
+
+      const met = computeExerciseMET(cat, baseMet, rpe, rest);
+      const res = calcMetCalories(met, bw, dur);
+      const setsToSave = quick ? [] : gymSets.map((s, i) => ({ set_no: i+1, load_kg: s.load, reps: s.reps }));
+      const totalReps = setsToSave.reduce((a, b) => a + b.reps, 0);
+      const totalVol = setsToSave.reduce((a, b) => a + (b.reps * (b.load_kg || 0)), 0);
+
+      const logId = uid('ex');
+      DB.exercise_logs.push({
+        id: logId, user_id: DB.profile.user_id, date, category: cat, name, muscle_group: muscle,
+        body_weight_kg: bw, duration_min: dur, rest_sec: rest, rpe,
+        total_sets: setsToSave.length, total_reps: totalReps, total_volume_kg: totalVol,
+        met_used: met, estimated_kcal: res.kcal, range_low: res.low, range_high: res.high,
+        created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      });
+      setsToSave.forEach(s => {
+        DB.exercise_sets.push({ id: uid('set'), exercise_log_id: logId, ...s, created_at: new Date().toISOString() });
+      });
+      DB.exercise_calorie_estimates.push({ id: uid('est'), exercise_log_id: logId, method: 'MET', met, kcal: res.kcal, low: res.low, high: res.high, date });
+      saveDB();
+      renderExerciseTab();
+    }
+
+    function updateRunPreview() {
+      const dist = parseFloat(document.getElementById('run-dist').value) || 0;
+      const dur = parseFloat(document.getElementById('run-dur').value) || 0;
+      const bw = parseFloat(document.getElementById('run-bw').value) || DB.profile.current_weight;
+      if (dist > 0 && dur > 0) {
+        const pace = dur / dist;
+        const pMin = Math.floor(pace);
+        const pSec = Math.round((pace - pMin) * 60);
+        document.getElementById('run-pace').value = `${pMin}:${String(pSec).padStart(2,'0')} /km`;
+        const met = calcRunningMET(dist, dur);
+        const res = calcMetCalories(met, bw, dur);
+        document.getElementById('run-preview-kcal').textContent = `${res.kcal} kcal`;
+        document.getElementById('run-preview-meta').textContent = `MET: ${met} | Rentang: ${res.low}–${res.high} kcal`;
+      }
+    }
+
+    function saveRunningLog() {
+      const type = document.getElementById('run-type').value;
+      const date = document.getElementById('run-date').value || todayStr();
+      const dist = parseFloat(document.getElementById('run-dist').value) || 0;
+      const dur = parseFloat(document.getElementById('run-dur').value) || 0;
+      const bw = parseFloat(document.getElementById('run-bw').value) || DB.profile.current_weight;
+      const met = calcRunningMET(dist, dur);
+      const res = calcMetCalories(met, bw, dur);
+      DB.exercise_logs.push({
+        id: uid('run'), user_id: DB.profile.user_id, date, category: 'running',
+        name: `${type} (${dist} km)`, muscle_group: 'Cardio', distance_km: dist,
+        pace: document.getElementById('run-pace').value, body_weight_kg: bw, duration_min: dur,
+        total_sets: 0, total_reps: 0, total_volume_kg: 0, rpe: 7,
+        met_used: met, estimated_kcal: res.kcal, range_low: res.low, range_high: res.high,
+        created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      });
+      saveDB();
+      renderExerciseTab();
+    }
+
+    function deleteExerciseLog(id) {
+      DB.exercise_logs = DB.exercise_logs.filter(e => e.id !== id);
+      DB.exercise_sets = DB.exercise_sets.filter(s => s.exercise_log_id !== id);
+      saveDB();
+      renderExerciseTab();
+    }
+
+    function renderExerciseTab() {
+      if (!document.getElementById('gym-date').value) document.getElementById('gym-date').value = todayStr();
+      if (!document.getElementById('run-date').value) document.getElementById('run-date').value = todayStr();
+      document.getElementById('gym-bw').value = DB.profile.current_weight;
+      document.getElementById('run-bw').value = DB.profile.current_weight;
+      if (document.getElementById('gym-exercise-select').options.length === 0) populateExerciseDropdown();
+      renderGymSets();
+      updateGymPreview();
+      updateRunPreview();
+
+      const t = todayStr();
+      const todayLogs = DB.exercise_logs.filter(e => e.date === t);
+      document.getElementById('sum-ex-count').textContent = todayLogs.length;
+      document.getElementById('sum-sets').textContent = todayLogs.reduce((a,b) => a + (b.total_sets||0), 0);
+      document.getElementById('sum-reps').textContent = todayLogs.reduce((a,b) => a + (b.total_reps||0), 0);
+      document.getElementById('sum-vol').textContent = `${todayLogs.reduce((a,b) => a + (b.total_volume_kg||0), 0)} kg`;
+      const avgRpe = todayLogs.length ? (todayLogs.reduce((a,b) => a + (b.rpe||0), 0) / todayLogs.length).toFixed(1) : '-';
+      document.getElementById('sum-rpe').textContent = avgRpe;
+      document.getElementById('sum-kcal').textContent = `${todayLogs.reduce((a,b) => a + (Number(b.estimated_kcal)||0), 0)} kcal`;
+      const muscles = [...new Set(todayLogs.map(e => e.muscle_group))];
+      document.getElementById('sum-muscles').textContent = muscles.length ? muscles.join(', ') : '-';
+
+      const list = document.getElementById('exercise-history-list');
+      list.innerHTML = todayLogs.length === 0
+        ? '<p class="text-xs text-zinc-500 text-center py-4">Belum ada aktivitas hari ini.</p>'
+        : todayLogs.slice().reverse().map(e => `
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex items-center justify-between text-xs">
+            <div>
+              <p class="font-bold text-white">${e.name}</p>
+              <p class="text-[10px] text-zinc-400">${e.duration_min} mnt | MET ${e.met_used} | Est. ${e.estimated_kcal} kcal (${e.range_low}–${e.range_high})${e.total_volume_kg ? ` | Vol: ${e.total_volume_kg} kg` : ''}</p>
+            </div>
+            <button onclick="deleteExerciseLog('${e.id}')" class="text-red-400 text-xs px-2 py-1 hover:bg-red-500/10 rounded">Hapus</button>
+          </div>
+        `).join('');
+    }
+
+    ['gym-duration','gym-bw','gym-rest','gym-rpe'].forEach(id => {
+      document.addEventListener('input', e => { if (e.target.id === id) updateGymPreview(); });
+    });
+
+    // ============================================================
+    // 8. AI FOOD & NUTRITION TAB (DIRECT GEMINI + BACKEND + FALLBACK)
+    // ============================================================
+    function quickAnalyzeFromDash() {
+      const txt = document.getElementById('dash-food-input').value.trim();
+      if (!txt) return;
+      switchTab('nutrition');
+      document.getElementById('ai-food-input').value = txt;
+      analyzeFood();
+    }
+
+    async function analyzeFood() {
+      const text = document.getElementById('ai-food-input').value.trim();
+      if (!text) return alert('Ketik makanan yang kamu makan terlebih dahulu.');
+      const btn = document.getElementById('btn-analyze-food');
+      const notice = document.getElementById('ai-analysis-notice');
+      btn.disabled = true; btn.textContent = 'Menganalisis...';
+      notice.classList.add('hidden');
+
+      let result;
+      if (hasDirectGemini()) {
+        try {
+          const sys = `Kamu adalah ahli gizi Indonesia (beracuan TKPI dan label nutrisi produk kemasan Indonesia).
+Analisis input makanan user lalu kembalikan JSON VALID saja dengan struktur:
+{
+  "food_items": [
+    {
+      "name": "string",
+      "quantity": number,
+      "unit": "string (porsi/g/ml/pcs/butir/gelas/potong/lembar/buah)",
+      "estimated_weight_g": number,
+      "calories_kcal": number,
+      "protein_g": number,
+      "carbs_g": number,
+      "fat_g": number,
+      "confidence": "high" | "medium" | "low",
+      "source_type": "Gemini AI (TKPI/Estimasi)"
+    }
+  ],
+  "assumptions": ["string asumsi porsi atau catatan"]
+}
+Pastikan angka realistis, jangan pakai markdown backtick.`;
+          const prompt = `Waktu makan: ${document.getElementById('meal-time').value}\nMakanan yang dimakan user: "${text}"`;
+          const raw = await callGeminiAPI(prompt, { jsonMode: true, systemInstruction: sys });
+          const data = extractJsonObject(raw);
+          if (!Array.isArray(data.food_items)) throw new Error('Format JSON tidak memiliki array food_items');
+          result = {
+            food_items: data.food_items.map(it => ({
+              name: it.name || 'Makanan',
+              quantity: Number(it.quantity) || 1,
+              unit: it.unit || 'porsi',
+              estimated_weight_g: Number(it.estimated_weight_g) || 100,
+              calories_kcal: Math.round(Number(it.calories_kcal) || 0),
+              protein_g: Math.round((Number(it.protein_g) || 0) * 10) / 10,
+              carbs_g: Math.round((Number(it.carbs_g) || 0) * 10) / 10,
+              fat_g: Math.round((Number(it.fat_g) || 0) * 10) / 10,
+              confidence: ['high','medium','low'].includes(it.confidence) ? it.confidence : 'medium',
+              source_type: it.source_type || 'Gemini AI'
+            })),
+            assumptions: Array.isArray(data.assumptions) ? data.assumptions : [],
+            source: `Gemini AI (${DB.profile.gemini_model || 'gemini-2.5-flash'})`
+          };
+        } catch (err) {
+          notice.textContent = `Gagal memanggil Gemini API (${err.message}). Menggunakan fallback database TKPI lokal.`;
+          notice.className = 'text-[11px] rounded-xl p-2.5 border border-amber-500/40 bg-amber-500/10 text-amber-300';
+          notice.classList.remove('hidden');
+          result = offlineHybridParse(text);
+        }
+      } else if (hasBackendEndpoint()) {
+        try {
+          const resp = await fetch(DB.profile.ai_endpoint.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: text,
+              user_profile: DB.profile,
+              current_weight: DB.profile.current_weight,
+              meal_time: document.getElementById('meal-time').value
+            })
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          if (!Array.isArray(data.food_items)) throw new Error('Invalid JSON schema');
+          result = { food_items: data.food_items, assumptions: data.assumptions || [], source: 'Gemini AI Backend' };
+        } catch (err) {
+          notice.textContent = `Gagal menghubungi backend Gemini API (${err.message}). Menggunakan fallback database TKPI lokal.`;
+          notice.className = 'text-[11px] rounded-xl p-2.5 border border-amber-500/40 bg-amber-500/10 text-amber-300';
+          notice.classList.remove('hidden');
+          result = offlineHybridParse(text);
+        }
+      } else {
+        notice.textContent = 'AI Not Configured: Isi Gemini API Key di Pengaturan (ikon gear kanan atas). Saat ini menampilkan estimasi dari Database TKPI lokal.';
+        notice.className = 'text-[11px] rounded-xl p-2.5 border border-amber-500/40 bg-amber-500/10 text-amber-300';
+        notice.classList.remove('hidden');
+        result = offlineHybridParse(text);
+      }
+
+      btn.disabled = false; btn.textContent = 'Analyze Food';
+      pendingAnalysisItems = result.food_items;
+      document.getElementById('analysis-source-badge').textContent = result.source;
+      const assumpBox = document.getElementById('analysis-assumptions');
+      if (result.assumptions && result.assumptions.length) {
+        assumpBox.innerHTML = '<b>Asumsi & Catatan:</b> ' + result.assumptions.join(' • ');
+        assumpBox.classList.remove('hidden');
+      } else { assumpBox.classList.add('hidden'); }
+      renderConfirmTable();
+      document.getElementById('food-confirm-panel').classList.remove('hidden');
+    }
+
+    function renderConfirmTable() {
+      const tbody = document.getElementById('confirm-items-body');
+      tbody.innerHTML = pendingAnalysisItems.map((it, idx) => {
+        const bCls = it.confidence === 'high' ? 'badge-high' : it.confidence === 'medium' ? 'badge-med' : 'badge-low';
+        return `
+          <tr>
+            <td class="py-2 pr-1"><input value="${String(it.name).replace(/"/g,'&quot;')}" onchange="pendingAnalysisItems[${idx}].name=this.value" class="w-full px-1.5 py-1 text-xs" /></td>
+            <td class="py-2 px-1"><input type="number" step="0.5" value="${it.quantity}" onchange="pendingAnalysisItems[${idx}].quantity=parseFloat(this.value)||0" class="w-14 px-1 py-1 text-xs text-center" /></td>
+            <td class="py-2 px-1"><input type="number" value="${it.calories_kcal}" onchange="pendingAnalysisItems[${idx}].calories_kcal=parseFloat(this.value)||0;updateConfirmTotals()" class="w-14 px-1 py-1 text-xs text-center font-bold text-lime-400" /></td>
+            <td class="py-2 px-1"><input type="number" step="0.1" value="${it.protein_g}" onchange="pendingAnalysisItems[${idx}].protein_g=parseFloat(this.value)||0;updateConfirmTotals()" class="w-12 px-1 py-1 text-xs text-center" /></td>
+            <td class="py-2 px-1"><input type="number" step="0.1" value="${it.carbs_g}" onchange="pendingAnalysisItems[${idx}].carbs_g=parseFloat(this.value)||0;updateConfirmTotals()" class="w-12 px-1 py-1 text-xs text-center" /></td>
+            <td class="py-2 px-1"><input type="number" step="0.1" value="${it.fat_g}" onchange="pendingAnalysisItems[${idx}].fat_g=parseFloat(this.value)||0;updateConfirmTotals()" class="w-12 px-1 py-1 text-xs text-center" /></td>
+            <td class="py-2 pl-1"><span class="text-[9px] px-1.5 py-0.5 rounded-full uppercase ${bCls}">${it.confidence}</span></td>
+            <td class="py-2"><button onclick="pendingAnalysisItems.splice(${idx},1);renderConfirmTable()" class="text-red-400">✕</button></td>
+          </tr>`;
+      }).join('');
+      updateConfirmTotals();
+    }
+
+    function updateConfirmTotals() {
+      const kcal = Math.round(pendingAnalysisItems.reduce((a,b) => a + (Number(b.calories_kcal)||0), 0));
+      const p = Math.round(pendingAnalysisItems.reduce((a,b) => a + (Number(b.protein_g)||0), 0) * 10) / 10;
+      const c = Math.round(pendingAnalysisItems.reduce((a,b) => a + (Number(b.carbs_g)||0), 0) * 10) / 10;
+      const f = Math.round(pendingAnalysisItems.reduce((a,b) => a + (Number(b.fat_g)||0), 0) * 10) / 10;
+      document.getElementById('confirm-totals').textContent = `${kcal} kcal | P: ${p}g | C: ${c}g | F: ${f}g`;
+    }
+
+    function confirmAndSaveFood() {
+      if (!pendingAnalysisItems.length) return;
+      const mealTime = document.getElementById('meal-time').value;
+      const date = todayStr();
+      pendingAnalysisItems.forEach(it => {
+        const entryId = uid('food');
+        DB.food_entries.push({
+          id: entryId, user_id: DB.profile.user_id, date, meal_time: mealTime,
+          ...it, created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+        });
+      });
+      saveDB();
+      cancelFoodConfirm();
+      document.getElementById('ai-food-input').value = '';
+      renderNutritionTab();
+    }
+    function cancelFoodConfirm() {
+      pendingAnalysisItems = [];
+      document.getElementById('food-confirm-panel').classList.add('hidden');
+    }
+    function loadFavoriteMealModal() {
+      const fav = DB.favorite_meals[0];
+      if (fav) document.getElementById('ai-food-input').value = fav.text;
+    }
+    function deleteFoodEntry(id) {
+      DB.food_entries = DB.food_entries.filter(f => f.id !== id);
+      saveDB();
+      renderNutritionTab();
+    }
+    function renderNutritionTab() {
+      const t = todayStr();
+      const foods = DB.food_entries.filter(f => f.date === t);
+      const list = document.getElementById('food-history-list');
+      list.innerHTML = foods.length === 0
+        ? '<p class="text-xs text-zinc-500 text-center py-4">Belum ada makanan tercatat hari ini.</p>'
+        : foods.slice().reverse().map(f => `
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex items-center justify-between text-xs">
+            <div>
+              <p class="font-bold text-white">${f.name} <span class="text-zinc-400 font-normal">(${f.quantity} ${f.unit||''})</span></p>
+              <p class="text-[10px] text-zinc-400">${f.meal_time} | <b class="text-lime-400">${f.calories_kcal} kcal</b> | P: ${f.protein_g}g • C: ${f.carbs_g}g • F: ${f.fat_g}g</p>
+            </div>
+            <button onclick="deleteFoodEntry('${f.id}')" class="text-red-400 text-xs px-2 py-1 hover:bg-red-500/10 rounded">Hapus</button>
+          </div>
+        `).join('');
+    }
+
+    // ============================================================
+    // 9. SMART WEIGHT GOAL WIZARD
+    // ============================================================
+    function selectGoalType(t) {
+      selectedGoalType = t;
+      document.querySelectorAll('.goal-opt').forEach(b => {
+        b.className = b.dataset.goal === t
+          ? 'goal-opt py-2.5 px-3 rounded-xl border border-lime-400 bg-lime-400/10 text-lime-400 text-xs font-bold text-left'
+          : 'goal-opt py-2.5 px-3 rounded-xl border border-zinc-700 text-zinc-300 text-xs font-semibold text-left';
+      });
+      calculateGoalPreview();
+    }
+    function setGoalDays(d) {
+      document.getElementById('goal-days').value = d;
+      calculateGoalPreview();
+    }
+    function calculateGoalPreview() {
+      const curW = parseFloat(document.getElementById('goal-cur-w').value) || DB.profile.current_weight;
+      const tgtW = parseFloat(document.getElementById('goal-tgt-w').value) || curW;
+      const days = Math.max(7, parseInt(document.getElementById('goal-days').value) || 90);
+      const bmr = calcBMR(curW);
+      const tdee = calcTDEE(curW);
+      const diff = tgtW - curW;
+      let reqAdj = Math.round((diff * 7700) / days);
+      if (selectedGoalType === 'maintain') reqAdj = 0;
+      if (selectedGoalType === 'recomp') reqAdj = Math.max(-150, Math.min(100, reqAdj));
+      const weeklyRate = diff / (days / 7);
+      const weeklyPct = Math.abs(weeklyRate / Math.max(1, curW)) * 100;
+
+      const warnBox = document.getElementById('goal-warning-box');
+      const statusBadge = document.getElementById('goal-status-badge');
+      let recAdj = reqAdj;
+      if ((selectedGoalType === 'bulk' && reqAdj > 600) || (selectedGoalType === 'cut' && reqAdj < -750) || weeklyPct > 1.0) {
+        const safeRateKgWk = selectedGoalType === 'bulk' ? curW * 0.0025 : curW * 0.007;
+        const safeDays = Math.ceil(Math.abs(diff) / Math.max(0.1, safeRateKgWk) * 7);
+        recAdj = selectedGoalType === 'bulk' ? 300 : -500;
+        warnBox.innerHTML = `<b>⚠ Target Terlalu Agresif:</b> Perubahan ${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg dalam ${days} hari (${weeklyRate.toFixed(2)} kg/mgg) melebihi laju standar aman. Rekomendasi timeline: <b>~${safeDays} hari</b> dengan penyesuaian sekitar <b>${recAdj > 0 ? '+' : ''}${recAdj} kcal/hari</b>.`;
+        warnBox.classList.remove('hidden');
+        statusBadge.textContent = 'Too Aggressive';
+        statusBadge.className = 'text-[10px] px-2 py-0.5 rounded-full badge-low';
+      } else {
+        warnBox.classList.add('hidden');
+        statusBadge.textContent = 'Feasible';
+        statusBadge.className = 'text-[10px] px-2 py-0.5 rounded-full badge-high';
+      }
+
+      const targetKcal = Math.max(1200, Math.round(tdee + recAdj));
+      const macros = calcMacros(targetKcal, curW, selectedGoalType);
+      document.getElementById('rec-bmr').textContent = `${bmr} kcal`;
+      document.getElementById('rec-tdee').textContent = `${tdee} kcal`;
+      document.getElementById('rec-adj').textContent = `${recAdj >= 0 ? '+' : ''}${recAdj} kcal`;
+      document.getElementById('rec-target').textContent = `${targetKcal} kcal`;
+      document.getElementById('rec-p').textContent = `${macros.p} g`;
+      document.getElementById('rec-c').textContent = `${macros.c} g`;
+      document.getElementById('rec-f').textContent = `${macros.f} g`;
+      return { curW, tgtW, days, recAdj, targetKcal, macros };
+    }
+    function saveWeightGoal() {
+      const r = calculateGoalPreview();
+      const g = {
+        id: uid('goal'), type: selectedGoalType, start_weight: r.curW, target_weight: r.tgtW,
+        duration_days: r.days, pace: document.getElementById('goal-pace').value,
+        start_date: todayStr(), end_date: new Date(Date.now() + r.days*86400000).toISOString().split('T')[0],
+        daily_adjustment: r.recAdj, daily_target_kcal: r.targetKcal,
+        protein_g: r.macros.p, carbs_g: r.macros.c, fat_g: r.macros.f,
+        created_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      };
+      DB.weight_goals.push(g);
+      DB.goal_history.push(g);
+      DB.profile.current_weight = r.curW;
+      saveDB();
+      switchTab('dashboard');
+    }
+    function renderGoalTab() {
+      const g = getActiveGoal();
+      document.getElementById('goal-cur-w').value = DB.profile.current_weight;
+      document.getElementById('goal-tgt-w').value = g.target_weight;
+      document.getElementById('goal-days').value = g.duration_days;
+      selectGoalType(g.type);
+    }
+
+    // ============================================================
+    // 10. AI FITNESS COACH TAB (GEMINI LIVE + OFFLINE FALLBACK)
+    // ============================================================
+    function renderCoachTab() {
+      const lbl = document.getElementById('coach-mode-label');
+      lbl.textContent = hasDirectGemini()
+        ? `Mode: Gemini AI (${DB.profile.gemini_model || 'gemini-2.5-flash'}) — membaca data real-time Anda.`
+        : 'Mode: Offline (Isi Gemini API Key di Pengaturan untuk chat AI bebas).';
+
+      const box = document.getElementById('coach-messages');
+      if (DB.coach_messages.length === 0) {
+        DB.coach_messages.push({ role: 'ai', text: 'Halo! Saya AI Fitness Coach My Fit Journey. Saya dapat membaca data konsumsi kalori, protein, workout gym, running, dan target berat badan kamu hari ini.' });
+      }
+      box.innerHTML = DB.coach_messages.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed whitespace-pre-line ${m.role === 'user' ? 'bg-lime-400 text-zinc-950 font-semibold' : 'bg-zinc-900 border border-zinc-800 text-zinc-200'}">${m.text}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+    function askCoachQuick(q) {
+      document.getElementById('coach-input').value = q;
+      sendCoachMessage();
+    }
+    function clearCoachChat() {
+      DB.coach_messages = [];
+      saveDB();
+      renderCoachTab();
+    }
+    async function sendCoachMessage() {
+      const inp = document.getElementById('coach-input');
+      const sendBtn = document.getElementById('btn-coach-send');
+      const q = inp.value.trim();
+      if (!q) return;
+      DB.coach_messages.push({ role: 'user', text: q });
+      inp.value = '';
+      renderCoachTab();
+
+      const tot = getTodayTotals();
+      const g = getActiveGoal();
+      const rem = (DB.profile.energy_model === 'sedentary_plus_exercise' ? g.daily_target_kcal + tot.totalEx : g.daily_target_kcal) - tot.consumed;
+
+      let reply = '';
+      if (hasDirectGemini()) {
+        sendBtn.disabled = true; sendBtn.textContent = '...';
+        try {
+          const t = todayStr();
+          const todayFoods = DB.food_entries.filter(f => f.date === t).map(f => `${f.name} (${f.calories_kcal} kcal, P:${f.protein_g}g)`).join(', ') || 'belum ada';
+          const todayEx = DB.exercise_logs.filter(e => e.date === t).map(e => `${e.name} ${e.duration_min} mnt (~${e.estimated_kcal} kcal)`).join(', ') || 'belum ada';
+          const sys = `Kamu adalah AI Fitness & Nutrition Coach berbahasa Indonesia yang ringkas, suportif, dan berbasis data.
+Gunakan data user berikut secara akurat:
+- BB saat ini: ${DB.profile.current_weight} kg | Target: ${g.target_weight} kg (selesai ${g.end_date})
+- Tinggi/Usia/Gender: ${DB.profile.height_cm} cm / ${DB.profile.age} th / ${DB.profile.gender}
+- Target kalori harian: ${g.daily_target_kcal} kcal | Protein target: ${g.protein_g} g
+- Konsumsi hari ini: ${tot.consumed} kcal (P: ${tot.p}g, C: ${tot.c}g, F: ${tot.f}g)
+- Sisa kalori hari ini: ${Math.round(rem)} kcal (model: ${DB.profile.energy_model})
+- Olahraga hari ini: Gym ${tot.gymKcal} kcal, Running ${tot.runKcal} kcal (Total ${tot.totalEx} kcal, ${tot.dur} mnt)
+- Daftar makanan hari ini: ${todayFoods}
+- Daftar latihan hari ini: ${todayEx}
+Jawab langsung, jelas, tanpa bertele-tele.`;
+          reply = await callGeminiAPI(q, { jsonMode: false, systemInstruction: sys });
+        } catch (err) {
+          reply = `Gagal menghubungi Gemini API (${err.message}).\n\nRingkasan lokal: BB ${DB.profile.current_weight} kg, konsumsi ${tot.consumed}/${g.daily_target_kcal} kcal (sisa ${Math.round(rem)} kcal), protein ${tot.p}/${g.protein_g} g, olahraga ${tot.totalEx} kcal.`;
+        } finally {
+          sendBtn.disabled = false; sendBtn.textContent = 'Kirim';
+        }
+      } else {
+        const ql = q.toLowerCase();
+        if (ql.includes('sisa kalori') || ql.includes('total kalori')) {
+          reply = `Hari ini kamu sudah mengonsumsi <b>${tot.consumed} kcal</b> dari target <b>${g.daily_target_kcal} kcal</b>. Sisa kalori kamu adalah <b>${Math.round(rem)} kcal</b> (model: ${DB.profile.energy_model === 'activity_adjusted' ? 'Activity-Adjusted TDEE' : 'Sedentary + Exercise'}).`;
+        } else if (ql.includes('protein')) {
+          const diffP = Math.max(0, g.protein_g - tot.p);
+          reply = `Protein tercatat hari ini: <b>${tot.p} g</b> / target <b>${g.protein_g} g</b>. ${diffP > 0 ? `Kamu masih kurang sekitar <b>${diffP} g protein</b> (setara ±${Math.ceil(diffP/6.5)} butir telur atau 100g dada ayam).` : 'Target protein hari ini sudah terpenuhi!'}`;
+        } else if (ql.includes('kalori') && (ql.includes('gym') || ql.includes('lari') || ql.includes('olahraga'))) {
+          reply = `Estimasi kalori terbakar hari ini: Gym/Bodyweight <b>${tot.gymKcal} kcal</b>, Running <b>${tot.runKcal} kcal</b> (Total: <b>${tot.totalEx} kcal</b>, durasi ${tot.dur} mnt).`;
+        } else if (ql.includes('target') || ql.includes('lama')) {
+          reply = `Target saat ini: <b>${DB.profile.current_weight} kg → ${g.target_weight} kg</b> dengan estimasi selesai <b>${g.end_date}</b> (target harian ${g.daily_target_kcal} kcal, adjustment ${g.daily_adjustment >= 0 ? '+' : ''}${g.daily_adjustment} kcal).`;
+        } else {
+          reply = `Saya membaca data kamu: BB ${DB.profile.current_weight} kg, konsumsi ${tot.consumed} kcal (P: ${tot.p}g), olahraga ${tot.totalEx} kcal. Isi Gemini API Key di menu Pengaturan untuk tanya jawab AI bebas.`;
+        }
+      }
+      DB.coach_messages.push({ role: 'ai', text: reply });
+      saveDB();
+      renderCoachTab();
+    }
+
+    // ============================================================
+    // 11. SETTINGS, API TEST & EXPORT
+    // ============================================================
+    function toggleGeminiKeyVisibility() {
+      const inp = document.getElementById('set-gemini-key');
+      const btn = document.getElementById('btn-toggle-key');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Sembunyi';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Lihat';
+      }
+    }
+
+    async function testGeminiConnection() {
+      const key = document.getElementById('set-gemini-key').value.trim();
+      const model = document.getElementById('set-gemini-model').value;
+      const box = document.getElementById('gemini-test-result');
+      const btn = document.getElementById('btn-test-gemini');
+      if (!key) {
+        box.textContent = 'Masukkan Gemini API Key terlebih dahulu.';
+        box.className = 'text-[11px] rounded-xl p-2.5 border border-amber-500/40 bg-amber-500/10 text-amber-300';
+        box.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Menguji koneksi...';
+      DB.profile.gemini_api_key = key;
+      DB.profile.gemini_model = model;
+      try {
+        const res = await callGeminiAPI('Balas dengan satu kata: OK', { jsonMode: false });
+        saveDB();
+        updateAIStatusBadge();
+        box.textContent = `Berhasil terhubung ke ${model}! Respons: "${res.trim().slice(0, 60)}" (Key otomatis disimpan).`;
+        box.className = 'text-[11px] rounded-xl p-2.5 border border-lime-500/40 bg-lime-500/10 text-lime-300';
+        box.classList.remove('hidden');
+      } catch (err) {
+        box.textContent = `Gagal terhubung: ${err.message}`;
+        box.className = 'text-[11px] rounded-xl p-2.5 border border-red-500/40 bg-red-500/10 text-red-300';
+        box.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Tes Koneksi Gemini API';
+      }
+    }
+
+    function renderSettingsTab() {
+      document.getElementById('set-age').value = DB.profile.age;
+      document.getElementById('set-height').value = DB.profile.height_cm;
+      document.getElementById('set-gender').value = DB.profile.gender;
+      document.getElementById('set-activity').value = DB.profile.activity_factor;
+      document.getElementById('set-energy-model').value = DB.profile.energy_model;
+      document.getElementById('set-gemini-key').value = DB.profile.gemini_api_key || '';
+      document.getElementById('set-gemini-model').value = DB.profile.gemini_model || 'gemini-2.5-flash';
+      document.getElementById('set-api-url').value = DB.profile.ai_endpoint || '';
+    }
+    function saveSettings() {
+      DB.profile.age = parseInt(document.getElementById('set-age').value) || 26;
+      DB.profile.height_cm = parseFloat(document.getElementById('set-height').value) || 170;
+      DB.profile.gender = document.getElementById('set-gender').value;
+      DB.profile.activity_factor = parseFloat(document.getElementById('set-activity').value) || 1.55;
+      DB.profile.energy_model = document.getElementById('set-energy-model').value;
+      DB.profile.gemini_api_key = document.getElementById('set-gemini-key').value.trim();
+      DB.profile.gemini_model = document.getElementById('set-gemini-model').value;
+      DB.profile.ai_endpoint = document.getElementById('set-api-url').value.trim();
+      saveDB();
+      updateAIStatusBadge();
+      alert('Pengaturan berhasil disimpan!');
+    }
+    function exportAllData() {
+      const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `my-fit-journey-backup-${todayStr()}.json`;
+      a.click();
+    }
+    function resetAllData() {
+      if (!confirm('Hapus semua data lokal My Fit Journey v2 dan mulai dari awal?')) return;
+      localStorage.removeItem(DB_KEY);
+      DB = loadDB();
+      renderDashboard();
+      renderSettingsTab();
+      alert('Data berhasil direset ke bawaan.');
+    }
+
+    // INIT
+    document.getElementById('header-date').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    renderDashboard();
+  </script>
+</body>
+</html>
